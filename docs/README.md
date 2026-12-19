@@ -107,9 +107,10 @@ intentionally not scripted.
    `github.com` and `gist.github.com`, so Git push/pull will use this login.
    Never put tokens in tracked files.
 
-2. **Start a new login session (Linux/WSL, one time).**
+2. **Reboot or log out and back in (Linux/WSL, one time).**
    The `docker` group and the new zsh login shell only apply to new sessions.
-   Log out and back in (or reboot), then verify:
+   Rebooting is the simplest way to apply both; save your open work first.
+   After the reboot verify:
    ```sh
    echo "$SHELL"                    # should end in /zsh
    id -nG | tr ' ' '\n' | grep docker
