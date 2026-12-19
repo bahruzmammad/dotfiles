@@ -104,6 +104,13 @@ macos() {
       exit 1
     fi
   fi
+  # Newer Homebrew requires third-party taps to be trusted before loading.
+  if [[ "$MODE" != "dry-run" ]] && brew trust --help >/dev/null 2>&1; then
+    local tap
+    while IFS= read -r tap; do
+      [[ -n "$tap" ]] && brew trust "$tap" >/dev/null 2>&1 || true
+    done < <(sed -n 's/^tap "\([^"]*\)".*/\1/p' "$REPO/packages/Brewfile")
+  fi
   if [[ "$MODE" == "dump" ]]; then
     brew bundle dump --file="$REPO/packages/Brewfile" --force
   elif [[ "$MODE" == "dry-run" ]]; then

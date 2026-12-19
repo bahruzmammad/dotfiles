@@ -125,6 +125,9 @@ jobs:
         run: |
           for tap in $(grep -E '^tap ' packages/Brewfile | sed -E 's/^tap "([^"]+)".*/\1/'); do
             brew tap "$tap"
+            if brew trust --help >/dev/null 2>&1; then
+              brew trust "$tap"
+            fi
           done
           brews="$(brew bundle list --file=packages/Brewfile --brews)"
           casks="$(brew bundle list --file=packages/Brewfile --casks)"
