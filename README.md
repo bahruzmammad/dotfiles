@@ -1,11 +1,8 @@
 # dotfiles
 
-Personal config files for my home directory — macOS, Arch/Omarchy, Fedora,
-Debian/Ubuntu and WSL.
-
-One bootstrap links every tracked config into `$HOME`, installs the package set
-for the current OS, and prepares services (Docker, MariaDB, PostgreSQL) and the
-toolchain (mise, Neovim LazyVim).
+Personal configs for macOS, Arch/Omarchy, Fedora, Debian/Ubuntu and WSL. One
+bootstrap links all configs into `$HOME`, installs the OS package set and sets
+up services and the toolchain (mise, Neovim LazyVim).
 
 ## Install
 
@@ -13,7 +10,7 @@ toolchain (mise, Neovim LazyVim).
 curl -fsSL https://gist.githubusercontent.com/bahruzmammad/a3f3f6fc0a6e75d8dbe24bb482d94e60/raw | bash
 ```
 
-Or clone and run it yourself:
+Or manually:
 
 ```sh
 git clone https://github.com/bahruzmammad/dotfiles.git ~/Projects/dotfiles
@@ -21,15 +18,12 @@ cd ~/Projects/dotfiles
 ./install.sh --packages
 ```
 
-`./install.sh` without `--packages` only refreshes the symlinks. Existing files
-are backed up to `~/.dotfiles_backup/<timestamp>/`; re-running is safe.
-
-After the bootstrap:
-
-- `gh auth login` — GitHub CLI and Git push/pull credentials.
-- Log out and back in (Linux/WSL, one time) for the `docker` group and the zsh
-  login shell.
-- Create database users when you need them — commands are in the docs.
+- `./install.sh` links 41 config entries into `$HOME`; replaced files are backed
+  up to `~/.dotfiles_backup/<timestamp>/`. Re-running is safe.
+- `~/.gitconfig.local` is migrated from an existing `~/.gitconfig` or created
+  with the default identity (override with `DOTFILES_GIT_NAME`,
+  `DOTFILES_GIT_EMAIL`).
+- Do not run as root; `sudo` is requested when needed.
 
 ## What's inside
 
@@ -41,17 +35,82 @@ After the bootstrap:
 | `terminal/` | tmux, ghostty |
 | `lang/` | clang, gradle, maven, npm, pip |
 | `db/` | MariaDB `my.cnf`, PostgreSQL `psqlrc` |
-| `docker/` | Docker CLI config and `daemon.json.example` |
-| `packages/` | `Brewfile` (macOS) and `linux.txt` (Arch) |
-| `docs/` | full setup, manual steps and troubleshooting |
+| `docker/` | Docker CLI config, `daemon.json.example` |
+| `packages/` | `Brewfile` (macOS), `linux.txt` (Arch) |
+
+## What the bootstrap does
+
+- **macOS:** installs Homebrew if missing, runs `brew bundle`, starts MySQL,
+  PostgreSQL 14 and Colima, installs mise tools and syncs Neovim plugins.
+- **Arch/Omarchy:** installs pacman + AUR packages (bootstraps `yay-bin` if
+  needed), enables and initialises Docker, MariaDB and PostgreSQL.
+- **Fedora:** installs mapped core tools with `dnf`, bazelisk and Prettier;
+  enables Docker, MariaDB, PostgreSQL and adds the user to `docker`.
+- **Debian/Ubuntu/WSL:** same as Fedora using `apt-get`; services use systemd
+  or `service`.
+
+All distros set zsh as login shell, run `mise install` and sync Neovim plugins.
+
+## Manual steps (once)
+
+1. **GitHub CLI:** `gh auth login` (also configures Git credentials).
+2. **Re-login (Linux/WSL):** log out/in or reboot to apply the zsh login shell
+   and `docker` group. Verify: `echo $SHELL`, `id -nG`, `docker ps`.
+   WSL: enable systemd in `/etc/wsl.conf` (`[boot]` / `systemd=true`), then
+   `wsl --shutdown` and reopen.
+3. **Databases:** create users/databases as needed.
+   - MariaDB: `sudo mariadb -u root` (Arch) or `sudo mariadb`, then
+     `CREATE USER 'app'@'localhost' IDENTIFIED BY 'change-me';`
+     `CREATE DATABASE app; GRANT ALL ON app.* TO 'app'@'localhost';`
+   - PostgreSQL: `sudo -u postgres psql`, then
+     `CREATE ROLE app LOGIN PASSWORD 'change-me';`
+     `CREATE DATABASE app OWNER app;`
+     Fedora if needed: `sudo postgresql-setup --initdb`, then
+     `sudo systemctl restart postgresql`.
+   - macOS MySQL: `mysql -u root`, then `mysql_secure_installation`.
+   - macOS PostgreSQL: `psql postgres`.
+4. **Verify:** `mise ls`, `prettier --version`, `nvim --headless +qa`,
+   `clang-format --version`, `java -version && mvn -v && gradle -v`.
+   Untrusted mise config: `mise trust ~/.config/mise/config.toml`.
+   Missing Neovim plugins: run `:Lazy sync` in nvim.
 
 ## Update
 
 ```sh
 cd ~/Projects/dotfiles
 git pull --ff-only
-./install.sh
+./install.sh              # refresh symlinks
+./packages.sh             # after package list changes
 ```
 
-Full setup details, manual checklist and troubleshooting:
-[`docs/README.md`](docs/README.md).
+When adding a config, add its `"source:target"` entry to both `install.sh` and
+`uninstall.sh` manifests (CI checks they match). Refresh package lists:
+`./packages.sh --dump` (macOS/Arch); preview: `./packages.sh --dry-run`.
+
+## Uninstall
+
+`./uninstall.sh` removes managed symlinks and restores the latest backup.
+
+## Secrets
+
+Never commit tokens, keys, `.env` or passwords. Machine-local files stay
+untracked: `~/.gitconfig.local`, `~/.extra`, `~/.ssh/`, `gh/hosts.yml`.
+`~/.docker/config.json` holds only non-secret CLI config.
+
+## Troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| `permission denied ... docker.sock` | Re-login or `newgrp docker`. |
+| `gh: command not found` / push asks password | `gh auth login`; re-run `./install.sh`. |
+| macOS `brew: command not found` | Open a new terminal. |
+| Arch AUR packages skipped | Install `yay`/`paru` or rerun `./packages.sh`. |
+| `mise` untrusted config | `mise trust ~/.config/mise/config.toml`. |
+| Services inactive on WSL | Enable systemd, `wsl --shutdown`, reopen. |
+| Broken symlink | Re-run `./install.sh`. |
+
+## CI
+
+GitHub Actions validates shell (`bash -n`, `zsh -n`, shellcheck), Lua, JSON,
+XML and manifest sync, then tests install/uninstall/idempotency and package
+dry-runs on Linux, macOS and WSL (Ubuntu 24.04).
