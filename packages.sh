@@ -62,7 +62,6 @@ CORE_TOOLS=(
   "bison|bison|bison|bison"
   "boost|boost|boost-devel|libboost-all-dev"
   "bazelisk|bazelisk||"
-  "bazel|bazel||"
   "gdbm|gdbm|gdbm-devel|libgdbm-dev"
   "libffi|libffi|libffi-devel|libffi-dev"
   "libyaml|libyaml|libyaml-devel|libyaml-dev"
@@ -129,7 +128,6 @@ macos() {
 # on a fresh machine (CPython/Ruby builds, Node tooling, GnuPG).
 ARCH_DUMP_EXTRAS=(
   automake
-  bazel
   bison
   gcc
   gdbm

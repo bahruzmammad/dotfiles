@@ -13,7 +13,6 @@ base
 base-devel
 bash-completion
 bat
-bazel
 bazelisk
 bison
 bleachbit

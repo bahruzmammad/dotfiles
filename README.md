@@ -50,8 +50,8 @@ cd ~/Projects/dotfiles
 - **Debian/Ubuntu/WSL:** same as Fedora using `apt-get`; services use systemd
   or `service`.
 
-Package lists cover Java, Python, TypeScript, Ruby, C/C++, Boost, Bazel and
-Bazelisk, Automake/Bison, Make, Ripgrep, plus security/system libraries
+Package lists cover Java, Python, TypeScript, Ruby, C/C++, Boost, Bazelisk
+(manages the Bazel version), Automake/Bison, Make, Ripgrep, plus security/system libs
 (OpenSSL, GnuPG, GnuTLS, Unbound, gdbm, libffi, libyaml, xz) and the MySQL,
 MariaDB, PostgreSQL and MongoDB databases. All distros set zsh as login shell,
 run `mise install` and sync Neovim plugins.
