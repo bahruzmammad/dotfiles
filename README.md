@@ -20,6 +20,8 @@ curl -fsSL https://gist.githubusercontent.com/bahruzmammad/a3f3f6fc0a6e75d8dbe24
 
 The bootstrap also prepares the machine: starts Docker and database services, adds you to the docker group, sets zsh as login shell, runs `mise install` for the pinned toolchain, and syncs Neovim plugins. GitHub sign-in (`gh auth login`) is the only step that needs your own account approval.
 
+Full setup details, the manual checklist (GitHub login, one-time re-login for the docker group, database users, WSL systemd) and troubleshooting are in [`docs/README.md`](docs/README.md).
+
 ## Uninstall
 
 ```sh
