@@ -4,8 +4,7 @@
 #   brew bundle cleanup --file=packages/Brewfile --force
 #   brew bundle dump --file=packages/Brewfile --force   # refresh after installing something
 
-# Taps (third-party formulae and services)
-tap "homebrew/services"
+# Taps (third-party formulae)
 tap "mongodb/brew"
 
 brew "git"

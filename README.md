@@ -40,9 +40,9 @@ cd ~/Projects/dotfiles
 
 ## What the bootstrap does
 
-- **macOS:** installs Homebrew if missing, adds the `homebrew/services` and
-  `mongodb/brew` taps, runs `brew bundle`, starts MySQL, PostgreSQL 14, MongoDB
-  and Colima, installs mise tools and syncs Neovim plugins.
+- **macOS:** installs Homebrew if missing, adds the `mongodb/brew` tap, runs
+  `brew bundle`, starts MySQL, PostgreSQL 14, MongoDB (via built-in
+  `brew services`) and Colima, installs mise tools and syncs Neovim plugins.
 - **Arch/Omarchy:** installs pacman + AUR packages (bootstraps `yay-bin` if
   needed), enables and initialises Docker, MariaDB, PostgreSQL and MongoDB.
 - **Fedora:** installs mapped core tools with `dnf`, bazelisk and Prettier;
