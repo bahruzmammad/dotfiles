@@ -83,8 +83,21 @@ CORE_TOOLS=(
 
 macos() {
   if ! command -v brew >/dev/null 2>&1; then
-    echo "Homebrew not found. Install it first: https://brew.sh" >&2
-    exit 1
+    if [[ "$MODE" == "dry-run" ]]; then
+      echo "==> macOS: Homebrew missing; would install Homebrew then packages"
+      return 0
+    fi
+    echo "==> macOS: Homebrew not found, installing it first"
+    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    if [[ -x /opt/homebrew/bin/brew ]]; then
+      eval "$(/opt/homebrew/bin/brew shellenv)"
+    elif [[ -x /usr/local/bin/brew ]]; then
+      eval "$(/usr/local/bin/brew shellenv)"
+    fi
+    if ! command -v brew >/dev/null 2>&1; then
+      echo "Homebrew install failed. See https://brew.sh" >&2
+      exit 1
+    fi
   fi
   if [[ "$MODE" == "dump" ]]; then
     brew bundle dump --file="$REPO/packages/Brewfile" --force
