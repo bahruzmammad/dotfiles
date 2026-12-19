@@ -52,8 +52,8 @@ below.
 1. `install.sh` links all 41 config entries from `MANIFEST` into `$HOME`.
    - Existing non-link files are backed up to `~/.dotfiles_backup/<timestamp>/`.
    - `~/.gitconfig.local` is migrated from an existing `~/.gitconfig`, or created
-     with a default identity (override with `DOTFILES_GIT_NAME` and
-     `DOTFILES_GIT_EMAIL` before running).
+     with the default identity `Bahruz Mammadov <bahruzmammadov.dev@gmail.com>`
+     (override with `DOTFILES_GIT_NAME` and `DOTFILES_GIT_EMAIL` before running).
 2. `packages.sh` installs packages and prepares the runtime.
 
 ### macOS
@@ -251,6 +251,7 @@ credentials go to the OS keyring/credential store.
 GitHub Actions runs on every push:
 
 - `ci`: shell (`bash -n`, `zsh -n`, `shellcheck -S error`), Lua, JSON and XML
-  syntax validation.
+  syntax validation, plus a check that the `MANIFEST` lists in `install.sh`
+  and `uninstall.sh` stay in sync.
 - `test`: install/uninstall/idempotency checks and package dry-runs on Linux,
   macOS and WSL (Ubuntu 24.04).
