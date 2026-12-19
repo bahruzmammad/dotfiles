@@ -26,6 +26,37 @@ brew "tree-sitter"
 brew "zsh"
 brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
+brew "wget"
+brew "prettier"
+
+# Build tools: C/C++, Python, Node and Java
+brew "cmake"
+brew "make"
+brew "bison"
+brew "boost"
+brew "clang"
+brew "bazelisk"
+brew "gdbm"
+brew "libffi"
+brew "libyaml"
+brew "ruby"
+brew "chruby"
+brew "ruby-install"
+brew "openjdk"
+brew "maven"
+brew "gradle"
+
+# Network, security and databases
+brew "unbound"
+brew "gnutls"
+brew "gnupg"
+brew "mysql"
+brew "postgresql@14", restart_service: :changed
+
+# Containers
+brew "docker"
+brew "docker-compose"
+brew "docker-buildx"
 
 # GUI apps (macOS only)
 cask "font-jetbrains-mono-nerd-font"

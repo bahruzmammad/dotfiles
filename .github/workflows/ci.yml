@@ -23,6 +23,6 @@ jobs:
         run: for f in $(find editor/nvim -name '*.lua'); do luac5.1 -p "$f"; done
       - name: JSON syntax
         run: |
-          for f in editor/vscode/*.json editor/zed/*.json editor/zed/themes/*.json editor/nvim/lazyvim.json editor/nvim/lazy-lock.json; do
+          for f in editor/vscode/*.json editor/zed/*.json editor/zed/themes/*.json config/*/*.json editor/nvim/lazyvim.json editor/nvim/lazy-lock.json; do
             python3 -m json.tool "$f" >/dev/null
           done

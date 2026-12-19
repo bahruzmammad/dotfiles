@@ -24,7 +24,7 @@ jobs:
           shellcheck -S error -s bash install.sh uninstall.sh packages.sh shell/bashrc shell/bash_profile
           shellcheck -S error -s sh shell/profile
           for f in $(find editor/nvim -name '*.lua'); do luac5.1 -p "$f"; done
-          for f in editor/vscode/*.json editor/zed/*.json editor/zed/themes/*.json editor/nvim/lazyvim.json editor/nvim/lazy-lock.json; do
+          for f in editor/vscode/*.json editor/zed/*.json editor/zed/themes/*.json config/*/*.json editor/nvim/lazyvim.json editor/nvim/lazy-lock.json; do
             python3 -m json.tool "$f" >/dev/null
           done
 
@@ -37,7 +37,7 @@ jobs:
 
           ./install.sh
           ./install.sh | tee "$RUNNER_TEMP/second.log"
-          test "$(grep -c '^OK' "$RUNNER_TEMP/second.log")" -eq 25
+          test "$(grep -c '^OK' "$RUNNER_TEMP/second.log")" -eq 39
 
           test -L "$HOME/.bashrc"
           test "$(readlink "$HOME/.bashrc")" = "$PWD/shell/bashrc"
@@ -53,6 +53,14 @@ jobs:
           test -L "$HOME/.config/zed/settings.json"
           test -L "$HOME/.config/Code/User/settings.json"
           test -L "$HOME/.config/sublime-text/Packages/User/Preferences.sublime-settings"
+          test -L "$HOME/.prettierrc"
+          test -L "$HOME/.clang-format"
+          test -L "$HOME/.npmrc"
+          test -L "$HOME/.atom/config.cson"
+          test -L "$HOME/.docker/config.json"
+          test -L "$HOME/.config/pip/pip.conf"
+          test -L "$HOME/.gradle/gradle.properties"
+          test -L "$HOME/.m2/settings.xml"
 
           ./uninstall.sh
           grep -qx old-bashrc "$HOME/.bashrc"
@@ -76,7 +84,7 @@ jobs:
 
           ./install.sh
           ./install.sh | tee "$RUNNER_TEMP/second.log"
-          test "$(grep -c '^OK' "$RUNNER_TEMP/second.log")" -eq 25
+          test "$(grep -c '^OK' "$RUNNER_TEMP/second.log")" -eq 39
 
           test -L "$HOME/.bashrc"
           test "$(readlink "$HOME/.bashrc")" = "$PWD/shell/bashrc"
@@ -86,6 +94,10 @@ jobs:
           test -L "$HOME/Library/Application Support/Code/User/settings.json"
           test -L "$HOME/Library/Application Support/Code/User/keybindings.json"
           test -L "$HOME/Library/Application Support/Sublime Text/Packages/User/Preferences.sublime-settings"
+          test -L "$HOME/.atom/config.cson"
+          test -L "$HOME/.docker/config.json"
+          test -L "$HOME/.prettierrc"
+          test -L "$HOME/.clang-format"
 
           ./uninstall.sh
           grep -qx old-bashrc "$HOME/.bashrc"
@@ -128,7 +140,7 @@ jobs:
 
           ./install.sh
           ./install.sh | tee "$HOME/second.log"
-          test "$(grep -c '^OK' "$HOME/second.log")" -eq 25
+          test "$(grep -c '^OK' "$HOME/second.log")" -eq 39
 
           test -L "$HOME/.bashrc"
           test -L "$HOME/.zshrc"
@@ -139,6 +151,10 @@ jobs:
           test -L "$HOME/.config/ghostty/config"
           test -L "$HOME/.config/Code/User/settings.json"
           test -L "$HOME/.config/sublime-text/Packages/User/Preferences.sublime-settings"
+          test -L "$HOME/.prettierrc"
+          test -L "$HOME/.clang-format"
+          test -L "$HOME/.atom/config.cson"
+          test -L "$HOME/.docker/config.json"
 
           ./uninstall.sh
           test ! -L "$HOME/.bashrc"

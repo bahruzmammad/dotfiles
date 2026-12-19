@@ -39,9 +39,19 @@ if command -v mise >/dev/null 2>&1; then
   eval "$(mise activate zsh)"
 fi
 
-# chruby (if installed)
-[[ -r /usr/share/chruby/chruby.sh ]] && source /usr/share/chruby/chruby.sh
-[[ -r /usr/share/chruby/auto.sh ]] && source /usr/share/chruby/auto.sh
+# chruby (Arch, Debian or Homebrew paths)
+for chruby_sh in \
+  /usr/share/chruby/chruby.sh \
+  /opt/homebrew/opt/chruby/share/chruby/chruby.sh \
+  /usr/local/opt/chruby/share/chruby/chruby.sh; do
+  [[ -r "$chruby_sh" ]] && { source "$chruby_sh"; break; }
+done
+for chruby_auto in \
+  /usr/share/chruby/auto.sh \
+  /opt/homebrew/opt/chruby/share/chruby/auto.sh \
+  /usr/local/opt/chruby/share/chruby/auto.sh; do
+  [[ -r "$chruby_auto" ]] && { source "$chruby_auto"; break; }
+done
 
 # zsh-autosuggestions / zsh-syntax-highlighting (Arch or Homebrew paths)
 zsh_plugins=(

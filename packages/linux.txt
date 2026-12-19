@@ -3,16 +3,18 @@
 # Install:    ./packages.sh
 
 # --- pacman ---
+
 acpi
 alsa-utils
-amdsmi
 amd-ucode
+amdsmi
 android-tools
 base
 base-devel
 bash-completion
 bat
 bazelisk
+bison
 bleachbit
 bluez
 bluez-tools
@@ -27,6 +29,8 @@ cmake
 crun
 ddcutil
 docker
+docker-buildx
+docker-compose
 dosfstools
 efibootmgr
 exfatprogs
@@ -46,6 +50,7 @@ flatpak
 folio
 fwupd
 fzf
+gdbm
 ghostscript
 ghostty
 git
@@ -53,9 +58,12 @@ github-cli
 gnome-disk-utility
 gnome-keyring
 gnome-themes-extra
+gnupg
+gnutls
 go
 google-chrome
 gpu-screen-recorder
+gradle
 grim
 gst-libav
 gst-plugin-pipewire
@@ -74,12 +82,14 @@ imagemagick
 inetutils
 inotify-tools
 inxi
+jdk-openjdk
 jq
 kernel-modules-hook
 kmscon
 lazygit
 less
 lib32-vulkan-radeon
+libffi
 libpulse
 libvips
 libyaml
@@ -93,14 +103,17 @@ luarocks
 man-db
 mariadb
 mariadb-libs
+maven
 mise-bin
 mkinitcpio
 mpv
 networkmanager
 nmap
+nodejs
 noto-fonts
 noto-fonts-cjk
 noto-fonts-emoji
+npm
 nss-mdns
 ollama
 omarchy
@@ -128,6 +141,8 @@ plocate
 podman
 postgresql
 postgresql-libs
+prettier
+python
 python-gobject
 python-pip
 python-pipx
@@ -139,8 +154,8 @@ qt6-imageformats
 qtengine
 quickshell
 ripgrep
-rocminfo
 rocm-smi-lib
+rocminfo
 rtkit
 ruby
 rust

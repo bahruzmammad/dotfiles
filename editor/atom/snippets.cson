@@ -1,0 +1,9 @@
+# ~/.atom/snippets.cson — personal snippets
+'.source.js, .source.ts':
+  'console.log':
+    prefix: 'clg'
+    body: 'console.log($1);$2'
+'.source.python':
+  'if main':
+    prefix: 'ifmain'
+    body: 'if __name__ == "__main__":\n    $1'

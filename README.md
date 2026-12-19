@@ -1,6 +1,6 @@
 # dotfiles
 
-Minimal personal dotfiles for **bash + zsh, git/gh, tmux, Ghostty, Neovim (LazyVim), Vim, VS Code, Sublime Text and Zed**. Works on macOS, Linux and WSL.
+Minimal personal dotfiles for **bash + zsh, git/gh, tmux, Ghostty, Neovim (LazyVim), Vim, Atom, VS Code, Sublime Text and Zed**, plus shared configs for Prettier, Docker and C/C++, Python, Node and Java projects. Works on macOS, Linux and WSL.
 
 ## Install
 
@@ -21,11 +21,12 @@ cd ~/Projects/dotfiles
 
 ## Packages
 
-`packages.sh` auto-detects the platform and installs everything from `packages/Brewfile` (macOS: brews + casks) or `packages/linux.txt` (Arch: pacman + AUR via yay/paru). Fedora (`dnf`), Debian/Ubuntu/WSL (`apt`) get the mapped core tools.
+`packages.sh` auto-detects the platform and installs everything from `packages/Brewfile` (macOS: brews + casks) or `packages/linux.txt` (Arch: pacman + AUR via yay/paru). Fedora (`dnf`), Debian/Ubuntu/WSL (`apt`) get the mapped core tools: CLI utilities, C/C++ build tools (bison, boost, cmake, clang), Python, Node/npm, Java (OpenJDK, Maven, Gradle), Ruby (chruby/ruby-install), Docker, Prettier, GnuPG, MariaDB and PostgreSQL.
 
 ```sh
-./packages.sh         # install
-./packages.sh --dump  # refresh Brewfile (macOS) or linux.txt (Arch)
+./packages.sh            # install
+./packages.sh --dry-run  # show what would be installed
+./packages.sh --dump     # refresh Brewfile (macOS) or linux.txt (Arch)
 ```
 
 ## Layout
@@ -33,8 +34,9 @@ cd ~/Projects/dotfiles
 ```
 shell/       bashrc, bash_profile, profile, inputrc, zshrc, zshenv, starship.toml, mise/
 git/         gitconfig, gitignore_global, gitconfig.local.example, gh/, lazygit/
-editor/      nvim/, vim/, vscode/, sublime/, zed/ (incl. theme)
+editor/      nvim/, vim/, atom/, vscode/, sublime/, zed/ (incl. theme)
 terminal/    tmux.conf, ghostty.config
+config/      prettier/, docker/, editorconfig/, node/, python/, cpp/, java/ (see config/README.md)
 packages/    Brewfile, linux.txt
 install.sh · uninstall.sh · packages.sh
 ```
@@ -47,4 +49,4 @@ install.sh · uninstall.sh · packages.sh
 
 ## Not tracked
 
-SSH/GPG keys, tokens, `.env`, `~/.gitconfig.local`, `gh/hosts.yml`, browser profiles, shell history, Neovim runtime/plugins, Omarchy/Hyprland themes, language toolchains.
+SSH/GPG keys, passwords, tokens, `.env`, `~/.gitconfig.local`, `gh/hosts.yml`, browser profiles, shell history, Neovim runtime/plugins, Omarchy/Hyprland themes, language toolchains.
