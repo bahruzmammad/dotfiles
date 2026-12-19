@@ -19,6 +19,9 @@ jobs:
         run: |
           shellcheck -S error -s bash install.sh uninstall.sh packages.sh shell/bashrc shell/bash_profile
           shellcheck -S error -s sh shell/profile
+      - name: Manifest sync
+        run: |
+          diff <(sed -n '/^MANIFEST=(/,/^)/p' install.sh) <(sed -n '/^MANIFEST=(/,/^)/p' uninstall.sh)
       - name: Lua syntax
         run: for f in $(find editor/nvim -name '*.lua'); do luac5.1 -p "$f"; done
       - name: JSON syntax

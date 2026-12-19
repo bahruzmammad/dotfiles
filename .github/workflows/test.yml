@@ -21,6 +21,7 @@ jobs:
         run: |
           bash -n install.sh uninstall.sh packages.sh shell/bashrc shell/bash_profile shell/profile
           zsh -n shell/zshrc shell/zshenv
+          diff <(sed -n '/^MANIFEST=(/,/^)/p' install.sh) <(sed -n '/^MANIFEST=(/,/^)/p' uninstall.sh)
           shellcheck -S error -s bash install.sh uninstall.sh packages.sh shell/bashrc shell/bash_profile
           shellcheck -S error -s sh shell/profile
           for f in $(find editor/nvim -name '*.lua'); do luac5.1 -p "$f"; done
@@ -40,7 +41,7 @@ jobs:
           ./install.sh | tee "$RUNNER_TEMP/second.log"
           test "$(grep -c '^OK' "$RUNNER_TEMP/second.log")" -eq 41
           test -f "$HOME/.gitconfig.local"
-          test "$(git config --file "$HOME/.gitconfig.local" --get user.email)" = "bahruzmammadly@gmail.com"
+          test "$(git config --file "$HOME/.gitconfig.local" --get user.email)" = "bahruzmammadov.dev@gmail.com"
 
           test -L "$HOME/.bashrc"
           test "$(readlink "$HOME/.bashrc")" = "$PWD/shell/bashrc"
@@ -93,7 +94,7 @@ jobs:
           ./install.sh
           ./install.sh | tee "$RUNNER_TEMP/second.log"
           test "$(grep -c '^OK' "$RUNNER_TEMP/second.log")" -eq 41
-          test "$(git config --file "$HOME/.gitconfig.local" --get user.email)" = "bahruzmammadly@gmail.com"
+          test "$(git config --file "$HOME/.gitconfig.local" --get user.email)" = "bahruzmammadov.dev@gmail.com"
 
           test -L "$HOME/.bashrc"
           test "$(readlink "$HOME/.bashrc")" = "$PWD/shell/bashrc"

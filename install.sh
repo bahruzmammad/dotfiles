@@ -110,7 +110,7 @@ create_default_git_identity() {
   local cfg="$HOME/.gitconfig.local"
   [[ -e "$cfg" ]] && return 0
   local name="${DOTFILES_GIT_NAME:-Bahruz Mammadov}"
-  local email="${DOTFILES_GIT_EMAIL:-bahruzmammadly@gmail.com}"
+  local email="${DOTFILES_GIT_EMAIL:-bahruzmammadov.dev@gmail.com}"
   {
     echo "# Machine-local Git identity. Created by install.sh; never commit."
     echo "# Override with DOTFILES_GIT_NAME / DOTFILES_GIT_EMAIL before running install.sh."
