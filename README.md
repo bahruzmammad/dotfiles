@@ -1,8 +1,7 @@
 # dotfiles
 
-Personal configs for macOS, Arch/Omarchy, Fedora, Debian/Ubuntu and WSL. One
-bootstrap links all configs into `$HOME`, installs the OS package set and sets
-up services and the toolchain (mise, Neovim LazyVim).
+Personal config.
+
 
 ## Install
 
@@ -26,7 +25,7 @@ cd ~/Projects/dotfiles
 ./install.sh
 ```
 
-- `./install.sh` installs packages for this OS first, links 41 config entries
+- `./install.sh` installs packages for this first, links 41 config entries
   into `$HOME` and syncs Neovim plugins; replaced files are backed up to
   `~/.dotfiles_backup/<timestamp>/`. Re-running is safe.
 - `./install.sh --no-packages` skips package installation and only links
@@ -60,12 +59,6 @@ cd ~/Projects/dotfiles
   enables Docker, MariaDB, PostgreSQL and adds the user to `docker`.
 - **Debian/Ubuntu/WSL:** same as Fedora using `apt-get`; services use systemd
   or `service`.
-
-Package lists cover Java, Python, TypeScript, Ruby, C/C++, Boost, Bazelisk
-(manages the Bazel version), Automake/Bison, Make, Ripgrep, plus security/system libs
-(OpenSSL, GnuPG, GnuTLS, Unbound, gdbm, libffi, libyaml, xz) and the MySQL,
-MariaDB, PostgreSQL and MongoDB databases. All distros set zsh as login shell,
-run `mise install` and sync Neovim plugins.
 
 ## Manual steps (once)
 

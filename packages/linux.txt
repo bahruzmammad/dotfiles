@@ -1,4 +1,5 @@
 # Linux packages for Arch/Omarchy: official repos (pacman) + AUR (yay/paru).
+
 # Regenerate: ./packages.sh --dump
 # Install:    ./packages.sh
 
