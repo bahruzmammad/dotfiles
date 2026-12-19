@@ -45,6 +45,7 @@ CORE_TOOLS=(
   "mise|mise-bin|mise|"
   "node|nodejs|nodejs|nodejs"
   "npm|npm|npm|npm"
+  "typescript|typescript||node-typescript"
   "python|python|python3|python3"
   "go|go|golang|golang-go"
   "rustup|rustup|rustup|rustup"
@@ -54,15 +55,19 @@ CORE_TOOLS=(
   "prettier|prettier|prettier|prettier"
   "cmake|cmake|cmake|cmake"
   "make|make|make|make"
+  "automake|automake|automake|automake"
   "gcc|gcc|gcc|gcc"
   "g++|gcc|gcc-c++|g++"
   "clang|clang|clang|clang"
   "bison|bison|bison|bison"
   "boost|boost|boost-devel|libboost-all-dev"
   "bazelisk|bazelisk||"
+  "bazel|bazel||"
   "gdbm|gdbm|gdbm-devel|libgdbm-dev"
   "libffi|libffi|libffi-devel|libffi-dev"
   "libyaml|libyaml|libyaml-devel|libyaml-dev"
+  "xz|xz|xz|xz-utils"
+  "openssl|openssl|openssl-devel|libssl-dev"
   "ruby|ruby|ruby|ruby"
   "chruby|chruby||chruby"
   "ruby-install|ruby-install||"
@@ -116,14 +121,21 @@ macos() {
 # Packages that may be installed as dependencies but are required explicitly
 # on a fresh machine (CPython/Ruby builds, Node tooling, GnuPG).
 ARCH_DUMP_EXTRAS=(
+  automake
+  bazel
   bison
+  gcc
   gdbm
   gnupg
   gnutls
   libffi
+  make
   nodejs
   npm
+  openssl
   python
+  typescript
+  xz
 )
 
 arch_dump() {
@@ -391,12 +403,19 @@ setup_linux_runtime() {
     fi
     enable_service postgresql
   fi
+
+  # MongoDB: start service when installed (macOS uses brew services)
+  if command -v mongod >/dev/null 2>&1; then
+    enable_service mongodb
+    enable_service mongod
+  fi
 }
 
 setup_macos_runtime() {
   if command -v brew >/dev/null 2>&1; then
     brew services start mysql >/dev/null 2>&1 || true
     brew services start postgresql@14 >/dev/null 2>&1 || true
+    brew services start mongodb/brew/mongodb-community >/dev/null 2>&1 || true
   fi
   if command -v colima >/dev/null 2>&1; then
     if ! colima status >/dev/null 2>&1; then
@@ -410,9 +429,9 @@ setup_machine() {
   if [[ "$MODE" == "dry-run" ]]; then
     echo "==> would configure shell, mise tools, Neovim plugins and services"
     if [[ "$(uname -s)" == "Darwin" ]]; then
-      echo "==> would start brew services (mysql, postgresql@14) and colima"
+      echo "==> would start brew services (mysql, postgresql@14, mongodb-community) and colima"
     else
-      echo "==> would add user to docker group and start docker/mariadb/postgresql"
+      echo "==> would add user to docker group and start docker/mariadb/postgresql/mongodb"
     fi
     return 0
   fi

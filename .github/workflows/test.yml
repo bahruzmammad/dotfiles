@@ -123,6 +123,9 @@ jobs:
 
       - name: Validate Brewfile entries exist
         run: |
+          for tap in $(grep -E '^tap ' packages/Brewfile | sed -E 's/^tap "([^"]+)".*/\1/'); do
+            brew tap "$tap"
+          done
           brews="$(brew bundle list --file=packages/Brewfile --brews)"
           casks="$(brew bundle list --file=packages/Brewfile --casks)"
           echo "formulae: $(printf '%s\n' "$brews" | wc -l | tr -d ' ')"

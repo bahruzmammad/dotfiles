@@ -40,16 +40,21 @@ cd ~/Projects/dotfiles
 
 ## What the bootstrap does
 
-- **macOS:** installs Homebrew if missing, runs `brew bundle`, starts MySQL,
-  PostgreSQL 14 and Colima, installs mise tools and syncs Neovim plugins.
+- **macOS:** installs Homebrew if missing, adds the `homebrew/services` and
+  `mongodb/brew` taps, runs `brew bundle`, starts MySQL, PostgreSQL 14, MongoDB
+  and Colima, installs mise tools and syncs Neovim plugins.
 - **Arch/Omarchy:** installs pacman + AUR packages (bootstraps `yay-bin` if
-  needed), enables and initialises Docker, MariaDB and PostgreSQL.
+  needed), enables and initialises Docker, MariaDB, PostgreSQL and MongoDB.
 - **Fedora:** installs mapped core tools with `dnf`, bazelisk and Prettier;
   enables Docker, MariaDB, PostgreSQL and adds the user to `docker`.
 - **Debian/Ubuntu/WSL:** same as Fedora using `apt-get`; services use systemd
   or `service`.
 
-All distros set zsh as login shell, run `mise install` and sync Neovim plugins.
+Package lists cover Java, Python, TypeScript, Ruby, C/C++, Boost, Bazel and
+Bazelisk, Automake/Bison, Make, Ripgrep, plus security/system libraries
+(OpenSSL, GnuPG, GnuTLS, Unbound, gdbm, libffi, libyaml, xz) and the MySQL,
+MariaDB, PostgreSQL and MongoDB databases. All distros set zsh as login shell,
+run `mise install` and sync Neovim plugins.
 
 ## Manual steps (once)
 
@@ -69,6 +74,8 @@ All distros set zsh as login shell, run `mise install` and sync Neovim plugins.
      `sudo systemctl restart postgresql`.
    - macOS MySQL: `mysql -u root`, then `mysql_secure_installation`.
    - macOS PostgreSQL: `psql postgres`.
+   - MongoDB: `mongosh`; on Fedora/Debian install from the official MongoDB
+     repository if needed (Homebrew tap and Arch AUR `mongodb-bin` are included).
 4. **Verify:** `mise ls`, `prettier --version`, `nvim --headless +qa`,
    `clang-format --version`, `java -version && mvn -v && gradle -v`.
    Untrusted mise config: `mise trust ~/.config/mise/config.toml`.

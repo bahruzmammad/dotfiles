@@ -4,6 +4,10 @@
 #   brew bundle cleanup --file=packages/Brewfile --force
 #   brew bundle dump --file=packages/Brewfile --force   # refresh after installing something
 
+# Taps (third-party formulae and services)
+tap "homebrew/services"
+tap "mongodb/brew"
+
 brew "git"
 brew "gh"
 brew "neovim"
@@ -19,6 +23,7 @@ brew "jq"
 brew "lazygit"
 brew "mise"
 brew "node"
+brew "typescript"
 brew "python"
 brew "go"
 brew "rustup"
@@ -32,12 +37,16 @@ brew "prettier"
 # Build tools: C/C++, Python, Node and Java
 brew "cmake"
 brew "make"
+brew "automake"
 brew "bison"
 brew "boost"
+brew "bazel"
 brew "bazelisk"
 brew "gdbm"
 brew "libffi"
 brew "libyaml"
+brew "xz"
+brew "openssl@3"
 brew "ruby"
 brew "chruby"
 brew "ruby-install"
@@ -51,6 +60,7 @@ brew "gnutls"
 brew "gnupg"
 brew "mysql"
 brew "postgresql@14", restart_service: :changed
+brew "mongodb/brew/mongodb-community", restart_service: :changed
 
 # Containers
 brew "colima"
