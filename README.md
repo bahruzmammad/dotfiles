@@ -7,11 +7,16 @@ Personal config files for my home directory.
 ```sh
 git clone https://github.com/bahruzmammad/dotfiles.git ~/Projects/dotfiles
 cd ~/Projects/dotfiles
-./install.sh          # link configs into $HOME (backs up existing files first)
-./packages.sh         # optional: install packages
+./install.sh --packages   # link configs + install packages
 ```
 
-`install.sh` is idempotent — re-run it to update links. Replaced files are saved to `~/.dotfiles_backup/<timestamp>/`. Git identity lives in `~/.gitconfig.local` (created from an existing `~/.gitconfig`, or copy `git/gitconfig.local.example`). Machine-only shell tweaks go in `~/.extra`.
+Or bootstrap a fresh machine with one command:
+
+```sh
+curl -fsSL https://gist.githubusercontent.com/bahruzmammad/a3f3f6fc0a6e75d8dbe24bb482d94e60/raw | bash
+```
+
+`install.sh` is idempotent; re-run it any time to update links. Replaced files are saved to `~/.dotfiles_backup/<timestamp>/`. Git identity lives in `~/.gitconfig.local` (created from an existing `~/.gitconfig`, or copy `git/gitconfig.local.example`). Machine-only overrides go in `~/.extra`.
 
 ## Uninstall
 
@@ -32,12 +37,15 @@ cd ~/Projects/dotfiles
 ## Layout
 
 ```
-shell/       bash, zsh, profile, starship, mise
+shell/       bash, zsh, profile, starship, mise, prettier
 git/         git, gh, lazygit
-editor/      nvim, vim, atom, vscode, sublime, zed
+editor/      nvim, vim, atom, vscode, sublime, zed, editorconfig
 terminal/    tmux, ghostty
-config/      clang, docker, editorconfig, gradle, maven, npm, pip, prettier
+lang/        clang, gradle, maven, npm, pip
+db/          mariadb, postgresql
+docker/      config.json, daemon.json.example
 packages/    Brewfile, linux.txt
+docs/        layout and secrets notes
 install.sh · uninstall.sh · packages.sh
 ```
 
