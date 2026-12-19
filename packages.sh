@@ -184,6 +184,10 @@ arch_install() {
     for h in yay paru; do
       if command -v "$h" >/dev/null 2>&1; then helper="$h"; break; fi
     done
+    if [[ -z "$helper" ]]; then ensure_aur_helper; fi
+    for h in yay paru; do
+      if command -v "$h" >/dev/null 2>&1; then helper="$h"; break; fi
+    done
     if [[ -n "$helper" ]]; then
       echo "==> $helper (AUR): installing ${#aur_pkgs[@]} packages"
       printf '%s\n' "${aur_pkgs[@]}" | "$helper" -S --needed --noconfirm -
@@ -191,6 +195,28 @@ arch_install() {
       echo "==> AUR packages skipped (no yay/paru). Install manually: ${aur_pkgs[*]}"
     fi
   fi
+}
+
+ensure_aur_helper() {
+  if command -v yay >/dev/null 2>&1 || command -v paru >/dev/null 2>&1; then return 0; fi
+  if [[ "$MODE" == "dry-run" ]]; then
+    echo "==> AUR: would install yay-bin helper"
+    return 0
+  fi
+  if ! command -v git >/dev/null 2>&1 || ! command -v makepkg >/dev/null 2>&1; then
+    echo "  AUR helper install skipped (git or makepkg missing)"
+    return 0
+  fi
+  local tmp
+  tmp="$(mktemp -d)"
+  echo "==> installing yay-bin AUR helper"
+  if git clone --depth=1 https://aur.archlinux.org/yay-bin.git "$tmp/yay-bin" >/dev/null 2>&1 \
+    && (cd "$tmp/yay-bin" && makepkg -si --noconfirm >/dev/null 2>&1); then
+    echo "==> yay installed"
+  else
+    echo "  yay-bin install failed; AUR packages will be skipped"
+  fi
+  rm -rf "$tmp"
 }
 
 install_bazelisk_binary() {
@@ -242,20 +268,164 @@ install_prettier_npm() {
   fi
 }
 
-start_services() {
+install_mise_binary() {
+  if command -v mise >/dev/null 2>&1 || [[ -x "$HOME/.local/bin/mise" ]]; then return 0; fi
   if [[ "$MODE" == "dry-run" ]]; then
-    echo "==> would enable/start docker service where available"
+    echo "==> mise: would install via https://mise.run"
     return 0
   fi
-  local sudo_cmd=""
+  echo "==> installing mise"
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsSL https://mise.run | sh >/dev/null 2>&1 || echo "  mise install failed"
+  elif command -v wget >/dev/null 2>&1; then
+    wget -qO- https://mise.run | sh >/dev/null 2>&1 || echo "  mise install failed"
+  fi
+}
+
+install_mise_tools() {
+  export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+  if [[ "$MODE" == "dry-run" ]]; then
+    echo "==> would run mise install (node + prettier)"
+    return 0
+  fi
+  local m=""
+  m="$(command -v mise 2>/dev/null || true)"
+  if [[ -z "$m" && -x "$HOME/.local/bin/mise" ]]; then m="$HOME/.local/bin/mise"; fi
+  if [[ -z "$m" ]]; then
+    echo "  mise not found, skipping toolchain install"
+    return 0
+  fi
+  local cfg="$REPO/shell/mise/config.toml"
+  if [[ -f "$HOME/.config/mise/config.toml" || ! -f "$cfg" ]]; then
+    if "$m" install >/dev/null 2>&1; then echo "==> mise tools installed"; else echo "  mise install failed"; fi
+  else
+    if MISE_CONFIG_FILE="$cfg" "$m" install >/dev/null 2>&1; then echo "==> mise tools installed"; else echo "  mise install failed"; fi
+  fi
+}
+
+ensure_zsh_shell() {
+  local zsh_path sudo_cmd=""
+  zsh_path="$(command -v zsh 2>/dev/null || true)"
+  [[ -n "$zsh_path" ]] || return 0
+  if [[ "$MODE" == "dry-run" ]]; then
+    echo "==> would set login shell to zsh ($zsh_path)"
+    return 0
+  fi
+  if [[ "${SHELL:-}" == */zsh ]]; then return 0; fi
   if [[ $EUID -ne 0 ]]; then sudo_cmd="sudo"; fi
-  if command -v docker >/dev/null 2>&1; then
-    if command -v systemctl >/dev/null 2>&1 && [[ -d /run/systemd/system ]]; then
-      $sudo_cmd systemctl enable --now docker 2>/dev/null || echo "  docker service not started; enable it manually"
-    elif command -v service >/dev/null 2>&1; then
-      $sudo_cmd service docker start 2>/dev/null || true
+  if [[ -r /etc/shells ]] && ! grep -qx "$zsh_path" /etc/shells; then
+    printf '%s\n' "$zsh_path" | $sudo_cmd tee -a /etc/shells >/dev/null 2>&1 || true
+  fi
+  if command -v chsh >/dev/null 2>&1; then
+    if $sudo_cmd chsh -s "$zsh_path" "$USER" >/dev/null 2>&1; then
+      echo "==> login shell set to $zsh_path"
+    else
+      echo "  could not change login shell; run: chsh -s $zsh_path"
     fi
   fi
+}
+
+sync_neovim_plugins() {
+  if [[ "$MODE" == "dry-run" ]]; then
+    echo "==> would sync Neovim LazyVim plugins"
+    return 0
+  fi
+  if [[ -f "$HOME/.config/nvim/init.lua" ]] && command -v nvim >/dev/null 2>&1; then
+    echo "==> syncing Neovim plugins (first run may take a minute)"
+    nvim --headless "+Lazy! sync" +qa >/dev/null 2>&1 || true
+  fi
+}
+
+enable_service() {
+  local svc="$1" sudo_cmd=""
+  if [[ $EUID -ne 0 ]]; then sudo_cmd="sudo"; fi
+  if command -v systemctl >/dev/null 2>&1 && [[ -d /run/systemd/system ]]; then
+    if systemctl list-unit-files --type=service 2>/dev/null | grep -q "^${svc}\.service"; then
+      $sudo_cmd systemctl enable --now "$svc" >/dev/null 2>&1 || echo "  $svc service not started"
+    fi
+  elif command -v service >/dev/null 2>&1; then
+    $sudo_cmd service "$svc" start >/dev/null 2>&1 || true
+  fi
+}
+
+setup_linux_runtime() {
+  local sudo_cmd=""
+  if [[ $EUID -ne 0 ]]; then sudo_cmd="sudo"; fi
+
+  # Docker: enable service + add current user to the docker group
+  if command -v docker >/dev/null 2>&1; then
+    enable_service docker
+    if command -v usermod >/dev/null 2>&1; then
+      if ! id -nG "$USER" 2>/dev/null | tr ' ' '\n' | grep -qx docker; then
+        $sudo_cmd groupadd -f docker >/dev/null 2>&1 || true
+        $sudo_cmd usermod -aG docker "$USER" >/dev/null 2>&1 || true
+        echo "==> added $USER to docker group (active in new shells)"
+      fi
+    fi
+  fi
+
+  # MariaDB / MySQL: initialise data dir when missing, then start
+  if command -v mariadbd >/dev/null 2>&1 || command -v mysqld >/dev/null 2>&1; then
+    if ! $sudo_cmd test -d /var/lib/mysql/mysql 2>/dev/null; then
+      if command -v mariadb-install-db >/dev/null 2>&1; then
+        $sudo_cmd mariadb-install-db --user=mysql --datadir=/var/lib/mysql >/dev/null 2>&1 || true
+      fi
+    fi
+    enable_service mariadb
+    enable_service mysql
+  fi
+
+  # PostgreSQL: initialise cluster when missing, then start
+  if command -v psql >/dev/null 2>&1 || command -v postgres >/dev/null 2>&1; then
+    if [[ -d /var/lib/postgres || -d /var/lib/pgsql ]]; then
+      local pgdata="/var/lib/postgres/data"
+      if [[ ! -d /var/lib/postgres && -d /var/lib/pgsql ]]; then pgdata="/var/lib/pgsql/data"; fi
+      if ! $sudo_cmd test -f "$pgdata/PG_VERSION" 2>/dev/null; then
+        if command -v postgresql-setup >/dev/null 2>&1; then
+          $sudo_cmd postgresql-setup --initdb >/dev/null 2>&1 || true
+        elif command -v initdb >/dev/null 2>&1; then
+          $sudo_cmd install -d -o postgres -g postgres "$pgdata" >/dev/null 2>&1 || true
+          $sudo_cmd -u postgres initdb -D "$pgdata" >/dev/null 2>&1 || true
+        fi
+      fi
+    fi
+    enable_service postgresql
+  fi
+}
+
+setup_macos_runtime() {
+  if command -v brew >/dev/null 2>&1; then
+    brew services start mysql >/dev/null 2>&1 || true
+    brew services start postgresql@14 >/dev/null 2>&1 || true
+  fi
+  if command -v colima >/dev/null 2>&1; then
+    if ! colima status >/dev/null 2>&1; then
+      echo "==> starting colima (Docker runtime)"
+      colima start >/dev/null 2>&1 || echo "  colima start failed; run 'colima start' manually"
+    fi
+  fi
+}
+
+setup_machine() {
+  if [[ "$MODE" == "dry-run" ]]; then
+    echo "==> would configure shell, mise tools, Neovim plugins and services"
+    if [[ "$(uname -s)" == "Darwin" ]]; then
+      echo "==> would start brew services (mysql, postgresql@14) and colima"
+    else
+      echo "==> would add user to docker group and start docker/mariadb/postgresql"
+    fi
+    return 0
+  fi
+
+  if [[ "$(uname -s)" == "Darwin" ]]; then
+    setup_macos_runtime
+  else
+    setup_linux_runtime
+  fi
+  ensure_zsh_shell
+  install_mise_binary
+  install_mise_tools
+  sync_neovim_plugins
 }
 
 # --- dnf / apt (Fedora, Debian, Ubuntu, Mint, WSL...) -----------------------
@@ -293,7 +463,7 @@ mapped_install() {
   else
     echo "==> apt: installing core tools (${#pkgs[@]})"
     $sudo_cmd apt-get update
-    $sudo_cmd apt-get install -y "${pkgs[@]}"
+    $sudo_cmd env DEBIAN_FRONTEND=noninteractive apt-get install -y "${pkgs[@]}"
   fi
 }
 
@@ -301,6 +471,7 @@ mapped_install() {
 
 if [[ "$(uname -s)" == "Darwin" ]]; then
   macos
+  if [[ "$MODE" != "dump" ]]; then setup_machine; fi
   exit 0
 fi
 
@@ -339,5 +510,5 @@ else
 fi
 
 if [[ "$MODE" != "dump" ]]; then
-  start_services
+  setup_machine
 fi

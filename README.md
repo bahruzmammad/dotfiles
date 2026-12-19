@@ -16,7 +16,9 @@ Or bootstrap a fresh machine with one command:
 curl -fsSL https://gist.githubusercontent.com/bahruzmammad/a3f3f6fc0a6e75d8dbe24bb482d94e60/raw | bash
 ```
 
-`install.sh` is idempotent; re-run it any time to update links. Replaced files are saved to `~/.dotfiles_backup/<timestamp>/`. Git identity lives in `~/.gitconfig.local` (created from an existing `~/.gitconfig`, or copy `git/gitconfig.local.example`). Machine-only overrides go in `~/.extra`.
+`install.sh` is idempotent; re-run it any time to update links. Replaced files are saved to `~/.dotfiles_backup/<timestamp>/`. Git identity lives in `~/.gitconfig.local` (created automatically, or copied from an existing `~/.gitconfig`). Machine-only overrides go in `~/.extra`.
+
+The bootstrap also prepares the machine: starts Docker and database services, adds you to the docker group, sets zsh as login shell, runs `mise install` for the pinned toolchain, and syncs Neovim plugins. GitHub sign-in (`gh auth login`) is the only step that needs your own account approval.
 
 ## Uninstall
 

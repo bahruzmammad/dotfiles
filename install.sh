@@ -104,6 +104,33 @@ migrate_git_identity() {
   printf 'MIGRATED  ~/.gitconfig [user] -> ~/.gitconfig.local\n'
 }
 
+# Create ~/.gitconfig.local on a fresh machine so Git works without manual
+# setup. Override the defaults with DOTFILES_GIT_NAME / DOTFILES_GIT_EMAIL.
+create_default_git_identity() {
+  local cfg="$HOME/.gitconfig.local"
+  [[ -e "$cfg" ]] && return 0
+  local name="${DOTFILES_GIT_NAME:-Bahruz Mammadov}"
+  local email="${DOTFILES_GIT_EMAIL:-bahruzmammadly@gmail.com}"
+  {
+    echo "# Machine-local Git identity. Created by install.sh; never commit."
+    echo "# Override with DOTFILES_GIT_NAME / DOTFILES_GIT_EMAIL before running install.sh."
+    echo "[user]"
+    printf '\tname = %s\n' "$name"
+    printf '\temail = %s\n' "$email"
+    echo
+    echo "# GitHub CLI as the credential helper (run: gh auth login)"
+    echo '[credential "https://github.com"]'
+    printf '\thelper =\n'
+    printf '\thelper = !gh auth git-credential\n'
+    echo
+    echo '[credential "https://gist.github.com"]'
+    printf '\thelper =\n'
+    printf '\thelper = !gh auth git-credential\n'
+  } > "$cfg"
+  chmod 600 "$cfg"
+  printf 'CREATED   ~/.gitconfig.local (default identity)\n'
+}
+
 link_one() {
   local src="$REPO/$1" target
   target="$(resolve_target "$2")"
@@ -150,17 +177,11 @@ case "${1:-}" in
 esac
 
 migrate_git_identity
+create_default_git_identity
 
 for entry in "${MANIFEST[@]}"; do
   link_one "${entry%%:*}" "${entry#*:}"
 done
-
-if [[ ! -f "$HOME/.gitconfig.local" ]]; then
-  echo
-  echo "Note: ~/.gitconfig.local not found. Create it from the template:"
-  echo "  cp \"$REPO/git/gitconfig.local.example\" ~/.gitconfig.local"
-  echo "  \$EDITOR ~/.gitconfig.local   # set name + email"
-fi
 
 if [[ "$DO_PACKAGES" -eq 1 ]]; then
   echo

@@ -39,6 +39,8 @@ jobs:
           ./install.sh
           ./install.sh | tee "$RUNNER_TEMP/second.log"
           test "$(grep -c '^OK' "$RUNNER_TEMP/second.log")" -eq 41
+          test -f "$HOME/.gitconfig.local"
+          test "$(git config --file "$HOME/.gitconfig.local" --get user.email)" = "bahruzmammadly@gmail.com"
 
           test -L "$HOME/.bashrc"
           test "$(readlink "$HOME/.bashrc")" = "$PWD/shell/bashrc"
@@ -71,7 +73,10 @@ jobs:
           test ! -e "$HOME/.vimrc"
 
       - name: Packages dry run (apt)
-        run: ./packages.sh --dry-run
+        run: |
+          ./packages.sh --dry-run | tee "$RUNNER_TEMP/packages.log"
+          grep -q 'would configure shell, mise tools' "$RUNNER_TEMP/packages.log"
+          grep -q 'would add user to docker group' "$RUNNER_TEMP/packages.log"
 
   macos:
     runs-on: macos-latest
@@ -88,6 +93,7 @@ jobs:
           ./install.sh
           ./install.sh | tee "$RUNNER_TEMP/second.log"
           test "$(grep -c '^OK' "$RUNNER_TEMP/second.log")" -eq 41
+          test "$(git config --file "$HOME/.gitconfig.local" --get user.email)" = "bahruzmammadly@gmail.com"
 
           test -L "$HOME/.bashrc"
           test "$(readlink "$HOME/.bashrc")" = "$PWD/shell/bashrc"
@@ -109,7 +115,10 @@ jobs:
           grep -qx old-zshrc "$HOME/.zshrc"
 
       - name: Packages dry run (Brewfile)
-        run: ./packages.sh --dry-run
+        run: |
+          ./packages.sh --dry-run | tee "$RUNNER_TEMP/packages.log"
+          grep -q 'would configure shell, mise tools' "$RUNNER_TEMP/packages.log"
+          grep -q 'colima' "$RUNNER_TEMP/packages.log"
 
       - name: Validate Brewfile entries exist
         run: |
