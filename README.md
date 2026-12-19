@@ -1,6 +1,6 @@
 # dotfiles
 
-Personal config.
+Personal config
 
 
 ## Install
