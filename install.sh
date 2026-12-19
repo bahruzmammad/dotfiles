@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Link tracked configs from this repo into $HOME.
+# Install packages and link tracked configs from this repo into $HOME.
 # Idempotent; anything it replaces is backed up under ~/.dotfiles_backup/<timestamp>/.
-# Works on macOS and Linux (no GNU-only flags, bash 3.2 compatible).
+# Works on macOS, Linux and WSL (no GNU-only flags, bash 3.2 compatible).
 #
-#   ./install.sh             link configs only
-#   ./install.sh --packages  link configs, then install packages for this OS/distro
+#   ./install.sh                install packages, then link configs
+#   ./install.sh --no-packages  link configs only
+#   ./install.sh --packages     same as default (kept for compatibility)
 
 set -euo pipefail
 
@@ -161,11 +162,12 @@ link_one() {
 
 # --- Main -------------------------------------------------------------------
 
-DO_PACKAGES=0
+DO_PACKAGES=1
 case "${1:-}" in
   --packages) DO_PACKAGES=1 ;;
+  --no-packages|--links-only) DO_PACKAGES=0 ;;
   -h|--help)
-    sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'
     exit 0
     ;;
   "")
@@ -176,17 +178,18 @@ case "${1:-}" in
     ;;
 esac
 
+if [[ "$DO_PACKAGES" -eq 1 ]]; then
+  echo "==> Installing packages first (use --no-packages to skip)"
+  "$REPO/packages.sh"
+  echo
+fi
+
 migrate_git_identity
 create_default_git_identity
 
 for entry in "${MANIFEST[@]}"; do
   link_one "${entry%%:*}" "${entry#*:}"
 done
-
-if [[ "$DO_PACKAGES" -eq 1 ]]; then
-  echo
-  "$REPO/packages.sh"
-fi
 
 echo
 echo "Done. Restart your shell or run: source ~/.bashrc"

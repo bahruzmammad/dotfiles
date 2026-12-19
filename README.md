@@ -15,11 +15,14 @@ Or manually:
 ```sh
 git clone https://github.com/bahruzmammad/dotfiles.git ~/Projects/dotfiles
 cd ~/Projects/dotfiles
-./install.sh --packages
+./install.sh
 ```
 
-- `./install.sh` links 41 config entries into `$HOME`; replaced files are backed
-  up to `~/.dotfiles_backup/<timestamp>/`. Re-running is safe.
+- `./install.sh` installs packages for this OS first, then links 41 config
+  entries into `$HOME`; replaced files are backed up to
+  `~/.dotfiles_backup/<timestamp>/`. Re-running is safe.
+- `./install.sh --no-packages` skips package installation and only links
+  configs; `./packages.sh` installs packages without touching configs.
 - `~/.gitconfig.local` is migrated from an existing `~/.gitconfig` or created
   with the default identity (override with `DOTFILES_GIT_NAME`,
   `DOTFILES_GIT_EMAIL`).
@@ -86,8 +89,9 @@ run `mise install` and sync Neovim plugins.
 ```sh
 cd ~/Projects/dotfiles
 git pull --ff-only
-./install.sh              # refresh symlinks
-./packages.sh             # after package list changes
+./install.sh               # install packages + refresh symlinks
+./install.sh --no-packages # refresh symlinks only
+./packages.sh              # install packages only
 ```
 
 When adding a config, add its `"source:target"` entry to both `install.sh` and

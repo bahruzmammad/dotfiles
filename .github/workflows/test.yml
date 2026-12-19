@@ -37,8 +37,8 @@ jobs:
           echo old-bashrc > "$HOME/.bashrc"
           echo old-zshrc > "$HOME/.zshrc"
 
-          ./install.sh
-          ./install.sh | tee "$RUNNER_TEMP/second.log"
+          ./install.sh --no-packages
+          ./install.sh --no-packages | tee "$RUNNER_TEMP/second.log"
           test "$(grep -c '^OK' "$RUNNER_TEMP/second.log")" -eq 41
           test -f "$HOME/.gitconfig.local"
           test "$(git config --file "$HOME/.gitconfig.local" --get user.email)" = "bahruzmammadov.dev@gmail.com"
@@ -91,8 +91,8 @@ jobs:
           echo old-bashrc > "$HOME/.bashrc"
           echo old-zshrc > "$HOME/.zshrc"
 
-          ./install.sh
-          ./install.sh | tee "$RUNNER_TEMP/second.log"
+          ./install.sh --no-packages
+          ./install.sh --no-packages | tee "$RUNNER_TEMP/second.log"
           test "$(grep -c '^OK' "$RUNNER_TEMP/second.log")" -eq 41
           test "$(git config --file "$HOME/.gitconfig.local" --get user.email)" = "bahruzmammadov.dev@gmail.com"
 
@@ -159,8 +159,8 @@ jobs:
           bash -n install.sh uninstall.sh packages.sh shell/bashrc shell/bash_profile shell/profile
           zsh -n shell/zshrc shell/zshenv
 
-          ./install.sh
-          ./install.sh | tee "$HOME/second.log"
+          ./install.sh --no-packages
+          ./install.sh --no-packages | tee "$HOME/second.log"
           test "$(grep -c '^OK' "$HOME/second.log")" -eq 41
 
           test -L "$HOME/.bashrc"
