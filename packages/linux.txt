@@ -3,7 +3,6 @@
 # Install:    ./packages.sh
 
 # --- pacman ---
-
 acpi
 alsa-utils
 amd-ucode

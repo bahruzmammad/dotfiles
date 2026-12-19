@@ -100,18 +100,34 @@ macos() {
 
 # --- Arch / Omarchy ---------------------------------------------------------
 
+# Packages that may be installed as dependencies but are required explicitly
+# on a fresh machine (CPython/Ruby builds, Node tooling, GnuPG).
+ARCH_DUMP_EXTRAS=(
+  bison
+  gdbm
+  gnupg
+  gnutls
+  libffi
+  nodejs
+  npm
+  python
+)
+
 arch_dump() {
   local foreign
   foreign="$(mktemp)"
   trap "rm -f '$foreign'" EXIT
-  pacman -Qqm | sort > "$foreign"
+  pacman -Qqm | LC_ALL=C sort > "$foreign"
   {
     echo "# Linux packages for Arch/Omarchy: official repos (pacman) + AUR (yay/paru)."
     echo "# Regenerate: ./packages.sh --dump"
     echo "# Install:    ./packages.sh"
     echo
     echo "# --- pacman ---"
-    comm -23 <(pacman -Qqe | sort) "$foreign"
+    {
+      LC_ALL=C comm -23 <(pacman -Qqe | LC_ALL=C sort) "$foreign"
+      printf '%s\n' "${ARCH_DUMP_EXTRAS[@]}"
+    } | LC_ALL=C sort -u
     echo
     echo "# --- aur ---"
     cat "$foreign"
