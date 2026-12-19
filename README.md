@@ -6,8 +6,16 @@ up services and the toolchain (mise, Neovim LazyVim).
 
 ## Install
 
+macOS / Linux / WSL (bash):
+
 ```sh
-curl -fsSL https://gist.githubusercontent.com/bahruzmammad/a3f3f6fc0a6e75d8dbe24bb482d94e60/raw | bash
+curl -fsSL https://gist.githubusercontent.com/bahruzmammad/a3f3f6fc0a6e75d8dbe24bb482d94e60/raw/dotfiles-bootstrap.sh | bash
+```
+
+Windows (PowerShell, runs inside WSL):
+
+```powershell
+irm https://gist.githubusercontent.com/bahruzmammad/a3f3f6fc0a6e75d8dbe24bb482d94e60/raw/dotfiles-bootstrap.ps1 | iex
 ```
 
 Or manually:
