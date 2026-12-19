@@ -1,0 +1,28 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install check tools
+        run: sudo apt-get update && sudo apt-get install -y shellcheck zsh lua5.1
+      - name: Shell syntax
+        run: |
+          bash -n install.sh uninstall.sh packages.sh shell/bashrc shell/bash_profile shell/profile
+          zsh -n shell/zshrc shell/zshenv
+      - name: shellcheck
+        run: |
+          shellcheck -S error -s bash install.sh uninstall.sh packages.sh shell/bashrc shell/bash_profile
+          shellcheck -S error -s sh shell/profile
+      - name: Lua syntax
+        run: for f in $(find editor/nvim -name '*.lua'); do luac5.1 -p "$f"; done
+      - name: JSON syntax
+        run: |
+          for f in editor/vscode/*.json editor/zed/*.json editor/zed/themes/*.json editor/nvim/lazyvim.json editor/nvim/lazy-lock.json; do
+            python3 -m json.tool "$f" >/dev/null
+          done

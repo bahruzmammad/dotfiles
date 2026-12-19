@@ -1,0 +1,36 @@
+# Cross-platform CLI tools for macOS (Homebrew). Casks are macOS-only.
+# From the repo root (the Brewfile is not symlinked):
+#   brew bundle --file=packages/Brewfile
+#   brew bundle cleanup --file=packages/Brewfile --force
+#   brew bundle dump --file=packages/Brewfile --force   # refresh after installing something
+
+brew "git"
+brew "gh"
+brew "neovim"
+brew "tmux"
+brew "starship"
+brew "zoxide"
+brew "fzf"
+brew "ripgrep"
+brew "fd"
+brew "bat"
+brew "eza"
+brew "jq"
+brew "lazygit"
+brew "mise"
+brew "node"
+brew "python"
+brew "go"
+brew "rustup"
+brew "tree-sitter"
+brew "zsh"
+brew "zsh-autosuggestions"
+brew "zsh-syntax-highlighting"
+
+# GUI apps (macOS only)
+cask "font-jetbrains-mono-nerd-font"
+cask "ghostty"
+cask "google-chrome"
+cask "sublime-text"
+cask "visual-studio-code"
+cask "zed"

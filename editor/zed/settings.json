@@ -1,0 +1,49 @@
+{
+  "edit_predictions": {
+    "mode": "subtle"
+  },
+  "git": {
+    "inline_blame": {
+      "show_commit_summary": true,
+      "date_style": "absolute"
+    }
+  },
+  "diagnostics": {
+    "inline": {
+      "enabled": true
+    }
+  },
+  "vim_mode": true,
+  "autosave": "on_focus_change",
+  "icon_theme": {
+    "mode": "dark",
+    "light": "Zed (Default)",
+    "dark": "Zed (Default)"
+  },
+  "theme": "Omazed",
+  "format_on_save": "on",
+  "formatter": "prettier",
+  "languages": {
+    "JavaScript": {
+      "format_on_save": "on",
+      "formatter": "prettier"
+    },
+    "TypeScript": {
+      "format_on_save": "on",
+      "formatter": "prettier"
+    },
+    "TSX": {
+      "format_on_save": "on",
+      "formatter": "prettier"
+    },
+    "JSON": {
+      "format_on_save": "on",
+      "formatter": "prettier"
+    },
+    "Markdown": {
+      "format_on_save": "on",
+      "formatter": "prettier"
+    }
+  },
+  "buffer_font_family": "JetBrainsMono Nerd Font"
+}

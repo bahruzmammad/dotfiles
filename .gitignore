@@ -1,0 +1,15 @@
+# OS junk
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Machine-local / secrets (never commit)
+*.local
+.env
+.env.*
+
+# Backups, swaps, caches
+*.bak
+*.swp
+*.swo
+*~

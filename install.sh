@@ -1,0 +1,155 @@
+#!/usr/bin/env bash
+# Link tracked configs from this repo into $HOME.
+# Idempotent; anything it replaces is backed up under ~/.dotfiles_backup/<timestamp>/.
+# Works on macOS and Linux (no GNU-only flags, bash 3.2 compatible).
+#
+#   ./install.sh             link configs only
+#   ./install.sh --packages  link configs, then install packages for this OS/distro
+
+set -euo pipefail
+
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BACKUP="$HOME/.dotfiles_backup/$(date +%Y%m%d-%H%M%S)"
+
+# OS-specific config dirs
+case "$(uname -s)" in
+  Darwin)
+    VSCODE_USER="$HOME/Library/Application Support/Code/User"
+    SUBLIME_DIR="$HOME/Library/Application Support/Sublime Text"
+    ;;
+  *)
+    VSCODE_USER="$HOME/.config/Code/User"
+    SUBLIME_DIR="$HOME/.config/sublime-text"
+    ;;
+esac
+
+# "source:target" — source relative to this repo, target relative to $HOME.
+# __vscode__ / __sublime__ expand to the OS-specific directories above.
+# Keep this list in sync with uninstall.sh.
+MANIFEST=(
+  "shell/bashrc:.bashrc"
+  "shell/bash_profile:.bash_profile"
+  "shell/inputrc:.inputrc"
+  "shell/profile:.profile"
+  "shell/starship.toml:.config/starship.toml"
+  "shell/zshenv:.zshenv"
+  "shell/zshrc:.zshrc"
+  "git/gitconfig:.gitconfig"
+  "git/gitignore_global:.gitignore_global"
+  "git/gh/config.yml:.config/gh/config.yml"
+  "editor/nvim:.config/nvim"
+  "editor/vim/vimrc:.vimrc"
+  "editor/vscode/settings.json:__vscode__/settings.json"
+  "editor/vscode/keybindings.json:__vscode__/keybindings.json"
+  "editor/sublime/Packages/User/Preferences.sublime-settings:__sublime__/Packages/User/Preferences.sublime-settings"
+  "editor/sublime/Packages/User/Package Control.sublime-settings:__sublime__/Packages/User/Package Control.sublime-settings"
+  "editor/sublime/Packages/User/prettierd_format.sublime-settings:__sublime__/Packages/User/prettierd_format.sublime-settings"
+  "editor/sublime/Packages/User/Terminus/Terminus.hidden-color-scheme:__sublime__/Packages/User/Terminus/Terminus.hidden-color-scheme"
+  "editor/zed/settings.json:.config/zed/settings.json"
+  "editor/zed/keymap.json:.config/zed/keymap.json"
+  "editor/zed/themes/omazed.json:.config/zed/themes/omazed.json"
+  "terminal/tmux.conf:.config/tmux/tmux.conf"
+  "terminal/ghostty.config:.config/ghostty/config"
+  "git/lazygit/config.yml:.config/lazygit/config.yml"
+  "shell/mise/config.toml:.config/mise/config.toml"
+)
+
+resolve_target() {
+  case "$1" in
+    __vscode__/*)  printf '%s/%s\n' "$VSCODE_USER" "${1#__vscode__/}" ;;
+    __sublime__/*) printf '%s/%s\n' "$SUBLIME_DIR" "${1#__sublime__/}" ;;
+    *)             printf '%s/%s\n' "$HOME" "$1" ;;
+  esac
+}
+
+# Preserve the [user] block of an existing ~/.gitconfig in ~/.gitconfig.local
+# before the tracked gitconfig (which has no [user]) replaces it.
+migrate_git_identity() {
+  local cfg="$HOME/.gitconfig" local_cfg="$HOME/.gitconfig.local"
+  [[ -f "$cfg" && ! -L "$cfg" ]] || return 0
+  [[ -e "$local_cfg" ]] && return 0
+
+  local name email signingkey
+  name="$(git config --file "$cfg" --get user.name 2>/dev/null || true)"
+  email="$(git config --file "$cfg" --get user.email 2>/dev/null || true)"
+  signingkey="$(git config --file "$cfg" --get user.signingkey 2>/dev/null || true)"
+  if [[ -z "$name" && -z "$email" && -z "$signingkey" ]]; then
+    return 0
+  fi
+
+  {
+    echo "# Machine-local Git identity. Created by install.sh; never commit."
+    echo "[user]"
+    if [[ -n "$name" ]]; then printf '\tname = %s\n' "$name"; fi
+    if [[ -n "$email" ]]; then printf '\temail = %s\n' "$email"; fi
+    if [[ -n "$signingkey" ]]; then printf '\tsigningkey = %s\n' "$signingkey"; fi
+  } > "$local_cfg"
+  chmod 600 "$local_cfg"
+  printf 'MIGRATED  ~/.gitconfig [user] -> ~/.gitconfig.local\n'
+}
+
+link_one() {
+  local src="$REPO/$1" target
+  target="$(resolve_target "$2")"
+
+  if [[ ! -e "$src" ]]; then
+    printf 'SKIP      %s (missing in repo)\n' "$1"
+    return 0
+  fi
+
+  if [[ -L "$target" && "$(readlink "$target")" == "$src" ]]; then
+    printf 'OK        %s\n' "${target#"$HOME"/}"
+    return 0
+  fi
+
+  mkdir -p "$(dirname "$target")"
+
+  if [[ -e "$target" || -L "$target" ]]; then
+    local rel="${target#"$HOME"/}"
+    local dest="$BACKUP/$rel"
+    mkdir -p "$(dirname "$dest")"
+    mv "$target" "$dest"
+    printf 'BACKUP    %s -> %s\n' "$rel" "${dest#"$HOME"/}"
+  fi
+
+  ln -s "$src" "$target"
+  printf 'LINKED    %s -> %s\n' "${target#"$HOME"/}" "$src"
+}
+
+# --- Main -------------------------------------------------------------------
+
+DO_PACKAGES=0
+case "${1:-}" in
+  --packages) DO_PACKAGES=1 ;;
+  -h|--help)
+    sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'
+    exit 0
+    ;;
+  "")
+    ;;
+  *)
+    echo "Unknown option: $1 (try --help)" >&2
+    exit 1
+    ;;
+esac
+
+migrate_git_identity
+
+for entry in "${MANIFEST[@]}"; do
+  link_one "${entry%%:*}" "${entry#*:}"
+done
+
+if [[ ! -f "$HOME/.gitconfig.local" ]]; then
+  echo
+  echo "Note: ~/.gitconfig.local not found. Create it from the template:"
+  echo "  cp \"$REPO/git/gitconfig.local.example\" ~/.gitconfig.local"
+  echo "  \$EDITOR ~/.gitconfig.local   # set name + email"
+fi
+
+if [[ "$DO_PACKAGES" -eq 1 ]]; then
+  echo
+  "$REPO/packages.sh"
+fi
+
+echo
+echo "Done. Restart your shell or run: source ~/.bashrc"

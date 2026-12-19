@@ -1,0 +1,18 @@
+{
+	"installed_packages":
+	[
+		"GitHub Theme",
+		"Icons - FileIcons",
+		"JavaScript Completions",
+		"JS Snippets",
+		"LSP",
+		"NeoVintageous",
+		"Package Control",
+		"Prettierd Format",
+		"Terminus",
+		"VimModelines",
+	],
+	"in_process_packages":
+	[
+	],
+}

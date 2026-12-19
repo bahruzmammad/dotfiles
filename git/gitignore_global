@@ -1,0 +1,32 @@
+# ~/.gitignore_global — OS junk, editor files, secrets
+
+# OS
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+Desktop.ini
+*~
+
+# Editors / IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*.sublime-project
+*.sublime-workspace
+
+# Secrets / local overrides
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+
+# Logs / caches
+*.log
+.cache/
+node_modules/
+__pycache__/
+*.pyc

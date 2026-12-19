@@ -1,0 +1,148 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+env:
+  HOMEBREW_NO_AUTO_UPDATE: "1"
+  HOMEBREW_NO_INSTALL_CLEANUP: "1"
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install check tools
+        run: sudo apt-get update && sudo apt-get install -y zsh shellcheck lua5.1
+
+      - name: Syntax checks
+        run: |
+          bash -n install.sh uninstall.sh packages.sh shell/bashrc shell/bash_profile shell/profile
+          zsh -n shell/zshrc shell/zshenv
+          shellcheck -S error -s bash install.sh uninstall.sh packages.sh shell/bashrc shell/bash_profile
+          shellcheck -S error -s sh shell/profile
+          for f in $(find editor/nvim -name '*.lua'); do luac5.1 -p "$f"; done
+          for f in editor/vscode/*.json editor/zed/*.json editor/zed/themes/*.json editor/nvim/lazyvim.json editor/nvim/lazy-lock.json; do
+            python3 -m json.tool "$f" >/dev/null
+          done
+
+      - name: Test install and uninstall in sandbox home
+        run: |
+          export HOME="$RUNNER_TEMP/home"
+          mkdir -p "$HOME"
+          echo old-bashrc > "$HOME/.bashrc"
+          echo old-zshrc > "$HOME/.zshrc"
+
+          ./install.sh
+          ./install.sh | tee "$RUNNER_TEMP/second.log"
+          test "$(grep -c '^OK' "$RUNNER_TEMP/second.log")" -eq 25
+
+          test -L "$HOME/.bashrc"
+          test "$(readlink "$HOME/.bashrc")" = "$PWD/shell/bashrc"
+          test -L "$HOME/.zshrc"
+          test -L "$HOME/.profile"
+          test -L "$HOME/.vimrc"
+          test -L "$HOME/.config/nvim"
+          test -L "$HOME/.config/tmux/tmux.conf"
+          test -L "$HOME/.config/ghostty/config"
+          test -L "$HOME/.config/gh/config.yml"
+          test -L "$HOME/.config/lazygit/config.yml"
+          test -L "$HOME/.config/mise/config.toml"
+          test -L "$HOME/.config/zed/settings.json"
+          test -L "$HOME/.config/Code/User/settings.json"
+          test -L "$HOME/.config/sublime-text/Packages/User/Preferences.sublime-settings"
+
+          ./uninstall.sh
+          grep -qx old-bashrc "$HOME/.bashrc"
+          grep -qx old-zshrc "$HOME/.zshrc"
+          test ! -e "$HOME/.vimrc"
+
+      - name: Packages dry run (apt)
+        run: ./packages.sh --dry-run
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test install and uninstall in sandbox home
+        run: |
+          export HOME="$RUNNER_TEMP/home"
+          mkdir -p "$HOME"
+          echo old-bashrc > "$HOME/.bashrc"
+          echo old-zshrc > "$HOME/.zshrc"
+
+          ./install.sh
+          ./install.sh | tee "$RUNNER_TEMP/second.log"
+          test "$(grep -c '^OK' "$RUNNER_TEMP/second.log")" -eq 25
+
+          test -L "$HOME/.bashrc"
+          test "$(readlink "$HOME/.bashrc")" = "$PWD/shell/bashrc"
+          test -L "$HOME/.zshrc"
+          test -L "$HOME/.profile"
+          test -L "$HOME/.config/nvim"
+          test -L "$HOME/Library/Application Support/Code/User/settings.json"
+          test -L "$HOME/Library/Application Support/Code/User/keybindings.json"
+          test -L "$HOME/Library/Application Support/Sublime Text/Packages/User/Preferences.sublime-settings"
+
+          ./uninstall.sh
+          grep -qx old-bashrc "$HOME/.bashrc"
+          grep -qx old-zshrc "$HOME/.zshrc"
+
+      - name: Packages dry run (Brewfile)
+        run: ./packages.sh --dry-run
+
+      - name: Validate Brewfile entries exist
+        run: |
+          brews="$(brew bundle list --file=packages/Brewfile --brews)"
+          casks="$(brew bundle list --file=packages/Brewfile --casks)"
+          echo "formulae: $(printf '%s\n' "$brews" | wc -l | tr -d ' ')"
+          echo "casks: $(printf '%s\n' "$casks" | wc -l | tr -d ' ')"
+          for name in $brews; do
+            brew info "$name" >/dev/null || { echo "missing formula: $name"; exit 1; }
+          done
+          for name in $casks; do
+            brew info --cask "$name" >/dev/null || { echo "missing cask: $name"; exit 1; }
+          done
+
+  wsl:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: Vampire/setup-wsl@v7
+        with:
+          distribution: Ubuntu-24.04
+          additional-packages: git zsh
+
+      - name: Test install, uninstall and packages dry run in WSL
+        shell: wsl-bash {0}
+        run: |
+          cp -a "$(pwd)" "$HOME/dotfiles"
+          cd "$HOME/dotfiles"
+
+          bash -n install.sh uninstall.sh packages.sh shell/bashrc shell/bash_profile shell/profile
+          zsh -n shell/zshrc shell/zshenv
+
+          ./install.sh
+          ./install.sh | tee "$HOME/second.log"
+          test "$(grep -c '^OK' "$HOME/second.log")" -eq 25
+
+          test -L "$HOME/.bashrc"
+          test -L "$HOME/.zshrc"
+          test -L "$HOME/.profile"
+          test -L "$HOME/.vimrc"
+          test -L "$HOME/.config/nvim"
+          test -L "$HOME/.config/tmux/tmux.conf"
+          test -L "$HOME/.config/ghostty/config"
+          test -L "$HOME/.config/Code/User/settings.json"
+          test -L "$HOME/.config/sublime-text/Packages/User/Preferences.sublime-settings"
+
+          ./uninstall.sh
+          test ! -L "$HOME/.bashrc"
+          test ! -L "$HOME/.zshrc"
+          test ! -L "$HOME/.config/nvim"
+
+          ./packages.sh --dry-run

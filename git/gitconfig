@@ -1,0 +1,53 @@
+# ~/.gitconfig — shared, portable settings. No [user] block here.
+# Machine-local identity/secrets live in ~/.gitconfig.local (untracked).
+
+[init]
+	defaultBranch = main
+
+[core]
+	editor = nvim
+	autocrlf = input
+	pager = less -FRX
+	excludesfile = ~/.gitignore_global
+
+[pull]
+	rebase = false
+
+[push]
+	autoSetupRemote = true
+
+[fetch]
+	prune = true
+
+[rebase]
+	autoStash = true
+
+[merge]
+	conflictStyle = zdiff3
+
+[diff]
+	colorMoved = default
+
+[column]
+	ui = auto
+
+[branch]
+	sort = -committerdate
+
+[tag]
+	sort = version:refname
+
+[alias]
+	st = status -sb
+	co = checkout
+	br = branch
+	ci = commit
+	lg = log --oneline --graph --decorate -20
+	last = log -1 HEAD
+	unstage = restore --staged
+	amend = commit --amend --no-edit
+	df = diff
+	pf = push --force-with-lease
+
+[include]
+	path = ~/.gitconfig.local
