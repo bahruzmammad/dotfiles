@@ -191,5 +191,9 @@ for entry in "${MANIFEST[@]}"; do
   link_one "${entry%%:*}" "${entry#*:}"
 done
 
+if [[ "$DO_PACKAGES" -eq 1 ]]; then
+  "$REPO/packages.sh" --sync-neovim
+fi
+
 echo
 echo "Done. Restart your shell or run: source ~/.bashrc"

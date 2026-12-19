@@ -3,9 +3,10 @@
 #   macOS (Homebrew) · Arch/Omarchy (pacman + yay/paru) · Fedora (dnf)
 #   Debian/Ubuntu/Mint and WSL (apt)
 #
-#   ./packages.sh            install packages
-#   ./packages.sh --dry-run  show what would be installed (no changes)
-#   ./packages.sh --dump     refresh packages/Brewfile (macOS) or packages/linux.txt (Arch)
+#   ./packages.sh              install packages
+#   ./packages.sh --dry-run    show what would be installed (no changes)
+#   ./packages.sh --dump       refresh packages/Brewfile (macOS) or packages/linux.txt (Arch)
+#   ./packages.sh --sync-neovim  sync Neovim LazyVim plugins only
 #   ./packages.sh --help
 
 set -euo pipefail
@@ -16,8 +17,9 @@ MODE="install"
 case "${1:-}" in
   --dump|--update) MODE="dump" ;;
   --dry-run)       MODE="dry-run" ;;
+  --sync-neovim)   MODE="sync" ;;
   -h|--help)
-    sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
     exit 0
     ;;
   "") ;;
@@ -104,10 +106,14 @@ macos() {
     fi
   fi
   # Newer Homebrew requires third-party taps to be trusted before loading.
-  if [[ "$MODE" != "dry-run" ]] && brew trust --help >/dev/null 2>&1; then
+  if [[ "$MODE" != "dry-run" ]]; then
     local tap
     while IFS= read -r tap; do
-      [[ -n "$tap" ]] && brew trust "$tap" >/dev/null 2>&1 || true
+      [[ -n "$tap" ]] || continue
+      brew tap "$tap" >/dev/null 2>&1 || true
+      if brew trust --help >/dev/null 2>&1; then
+        brew trust "$tap" >/dev/null 2>&1 || true
+      fi
     done < <(sed -n 's/^tap "\([^"]*\)".*/\1/p' "$REPO/packages/Brewfile")
   fi
   if [[ "$MODE" == "dump" ]]; then
@@ -492,6 +498,11 @@ mapped_install() {
 }
 
 # --- Main -------------------------------------------------------------------
+
+if [[ "$MODE" == "sync" ]]; then
+  sync_neovim_plugins
+  exit 0
+fi
 
 if [[ "$(uname -s)" == "Darwin" ]]; then
   macos

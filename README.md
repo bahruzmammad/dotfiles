@@ -26,8 +26,8 @@ cd ~/Projects/dotfiles
 ./install.sh
 ```
 
-- `./install.sh` installs packages for this OS first, then links 41 config
-  entries into `$HOME`; replaced files are backed up to
+- `./install.sh` installs packages for this OS first, links 41 config entries
+  into `$HOME` and syncs Neovim plugins; replaced files are backed up to
   `~/.dotfiles_backup/<timestamp>/`. Re-running is safe.
 - `./install.sh --no-packages` skips package installation and only links
   configs; `./packages.sh` installs packages without touching configs.
@@ -87,8 +87,9 @@ run `mise install` and sync Neovim plugins.
    - macOS PostgreSQL: `psql postgres`.
    - MongoDB: `mongosh`; on Fedora/Debian install from the official MongoDB
      repository if needed (Homebrew tap and Arch AUR `mongodb-bin` are included).
-4. **Verify:** `mise ls`, `prettier --version`, `nvim --headless +qa`,
-   `clang-format --version`, `java -version && mvn -v && gradle -v`.
+4. **Verify:** `mise ls`, `prettier --version`, `tsc --version`,
+   `nvim --headless +qa`, `clang-format --version`,
+   `java -version && mvn -v && gradle -v`.
    Untrusted mise config: `mise trust ~/.config/mise/config.toml`.
    Missing Neovim plugins: run `:Lazy sync` in nvim.
 
