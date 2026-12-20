@@ -1,2 +1,1 @@
-# Normalize line endings to LF on every platform (incl. Windows/WSL checkouts)
 * text=auto eol=lf

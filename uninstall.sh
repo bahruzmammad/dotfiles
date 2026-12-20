@@ -1,24 +1,21 @@
 #!/usr/bin/env bash
-# Remove symlinks owned by this repo and restore the most recent backup.
-
 set -euo pipefail
 
-REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BACKUP_ROOT="$HOME/.dotfiles_backup"
+repositoryDirectory="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+backupRootDirectory="$HOME/.dotfiles_backup"
 
 case "$(uname -s)" in
   Darwin)
-    VSCODE_USER="$HOME/Library/Application Support/Code/User"
-    SUBLIME_DIR="$HOME/Library/Application Support/Sublime Text"
+    vscodeUserDirectory="$HOME/Library/Application Support/Code/User"
+    sublimeDirectory="$HOME/Library/Application Support/Sublime Text"
     ;;
   *)
-    VSCODE_USER="$HOME/.config/Code/User"
-    SUBLIME_DIR="$HOME/.config/sublime-text"
+    vscodeUserDirectory="$HOME/.config/Code/User"
+    sublimeDirectory="$HOME/.config/sublime-text"
     ;;
 esac
 
-# Keep this list in sync with install.sh.
-MANIFEST=(
+manifest=(
   "shell/bashrc:.bashrc"
   "shell/bash_profile:.bash_profile"
   "shell/inputrc:.inputrc"
@@ -58,35 +55,35 @@ MANIFEST=(
   "shell/mise/config.toml:.config/mise/config.toml"
 )
 
-resolve_target() {
+resolveTarget() {
   case "$1" in
-    __vscode__/*)  printf '%s/%s\n' "$VSCODE_USER" "${1#__vscode__/}" ;;
-    __sublime__/*) printf '%s/%s\n' "$SUBLIME_DIR" "${1#__sublime__/}" ;;
+    __vscode__/*)  printf '%s/%s\n' "$vscodeUserDirectory" "${1#__vscode__/}" ;;
+    __sublime__/*) printf '%s/%s\n' "$sublimeDirectory" "${1#__sublime__/}" ;;
     *)             printf '%s/%s\n' "$HOME" "$1" ;;
   esac
 }
 
-LATEST_BACKUP=""
-if [[ -d "$BACKUP_ROOT" ]]; then
-  LATEST_BACKUP="$(find "$BACKUP_ROOT" -mindepth 1 -maxdepth 1 -type d | sort | tail -n 1)"
+latestBackupDirectory=""
+if [[ -d "$backupRootDirectory" ]]; then
+  latestBackupDirectory="$(find "$backupRootDirectory" -mindepth 1 -maxdepth 1 -type d | sort | tail -n 1)"
 fi
 
-for entry in "${MANIFEST[@]}"; do
-  src="$REPO/${entry%%:*}"
-  target="$(resolve_target "${entry#*:}")"
-  rel="${target#"$HOME"/}"
+for entry in "${manifest[@]}"; do
+  sourcePath="$repositoryDirectory/${entry%%:*}"
+  targetPath="$(resolveTarget "${entry#*:}")"
+  relativePath="${targetPath#"$HOME"/}"
 
-  if [[ -L "$target" && "$(readlink "$target")" == "$src" ]]; then
-    rm "$target"
-    printf 'REMOVED   %s\n' "$rel"
+  if [[ -L "$targetPath" && "$(readlink "$targetPath")" == "$sourcePath" ]]; then
+    rm "$targetPath"
+    printf 'REMOVED   %s\n' "$relativePath"
   else
-    printf 'SKIP      %s (not a symlink into this repo)\n' "$rel"
+    printf 'SKIP      %s (not a symlink into this repo)\n' "$relativePath"
   fi
 
-  if [[ -n "$LATEST_BACKUP" && -e "$LATEST_BACKUP/$rel" ]]; then
-    mkdir -p "$(dirname "$target")"
-    mv "$LATEST_BACKUP/$rel" "$target"
-    printf 'RESTORED  %s (from %s)\n' "$rel" "${LATEST_BACKUP#"$HOME"/}"
+  if [[ -n "$latestBackupDirectory" && -e "$latestBackupDirectory/$relativePath" ]]; then
+    mkdir -p "$(dirname "$targetPath")"
+    mv "$latestBackupDirectory/$relativePath" "$targetPath"
+    printf 'RESTORED  %s (from %s)\n' "$relativePath" "${latestBackupDirectory#"$HOME"/}"
   fi
 done
 

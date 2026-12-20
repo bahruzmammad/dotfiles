@@ -1,8 +1,3 @@
 # archive
 
-Optional configs that are kept only as a backup and are **not** linked by
-`install.sh`:
-
-- `atom/` — Atom was discontinued in 2022 and is no longer installable from
-  Arch or Homebrew. The configs were moved here from `editor/atom/` instead of
-  being deleted; re-enable them only if you install a compatible fork.
+This folder keeps disabled configurations as backups. Atom lives in `atom/` because Atom is discontinued and no longer available from Arch or Homebrew. The installer does not link anything from this folder. Re-enable a configuration only when a compatible fork is installed.

@@ -1,10 +1,3 @@
-# Cross-platform CLI tools for macOS (Homebrew). Casks are macOS-only.
-# From the repo root (the Brewfile is not symlinked):
-#   brew bundle --file=packages/Brewfile
-#   brew bundle cleanup --file=packages/Brewfile --force
-#   brew bundle dump --file=packages/Brewfile --force   # refresh after installing something
-
-# Taps (third-party formulae)
 tap "mongodb/brew"
 
 brew "git"
@@ -45,8 +38,6 @@ brew "chezmoi"
 brew "btop"
 brew "fastfetch"
 brew "opencode"
-
-# Build tools: C/C++, Python, Node and Java
 brew "cmake"
 brew "make"
 brew "automake"
@@ -66,8 +57,6 @@ brew "ruby-install"
 brew "openjdk"
 brew "maven"
 brew "gradle"
-
-# Network, security, media and databases
 brew "unbound"
 brew "gnutls"
 brew "gnupg"
@@ -83,14 +72,10 @@ brew "qemu"
 brew "mysql"
 brew "postgresql@14", restart_service: :changed
 brew "mongodb/brew/mongodb-community", restart_service: :changed
-
-# Containers
 brew "colima"
 brew "docker"
 brew "docker-compose"
 brew "docker-buildx"
-
-# GUI apps (macOS only)
 cask "font-jetbrains-mono-nerd-font"
 cask "ghostty"
 cask "google-chrome"

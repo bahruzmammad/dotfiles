@@ -1,11 +1,7 @@
-" ~/.vimrc — minimal portable Vim config (macOS + Linux)
-" Neovim uses ~/.config/nvim (LazyVim) instead; this is for plain vim.
-
 set nocompatible
 syntax enable
 filetype plugin indent on
 
-" --- Appearance -----------------------------------------------------------
 set number
 set norelativenumber
 set cursorline
@@ -19,7 +15,6 @@ set signcolumn=yes
 set termguicolors
 set background=dark
 
-" --- Editing --------------------------------------------------------------
 set tabstop=2
 set shiftwidth=2
 set softtabstop=2
@@ -33,37 +28,30 @@ set clipboard=unnamedplus
 set mouse=a
 set undofile
 
-" --- Search ---------------------------------------------------------------
 set incsearch
 set hlsearch
 set ignorecase
 set smartcase
 nnoremap <silent> <leader><space> :nohlsearch<CR>
 
-" --- Leader ---------------------------------------------------------------
 let mapleader = " "
 let maplocalleader = " "
 
-" --- Quality of life ------------------------------------------------------
 set hidden
 set noswapfile
 set updatetime=300
 set timeoutlen=500
 
-" Keep visual selection when indenting
 vnoremap < <gv
 vnoremap > >gv
 
-" Move lines up/down
 nnoremap <A-j> :m .+1<CR>==
 nnoremap <A-k> :m .-2<CR>==
 vnoremap <A-j> :m '>+1<CR>gv=gv
 vnoremap <A-k> :m '<-2<CR>gv=gv
 
-" File navigation
 nnoremap <leader>e :Explore<CR>
 nnoremap <leader>w :w<CR>
 nnoremap <leader>q :q<CR>
 
-" Line numbers toggle
 nnoremap <leader>n :set number!<CR>

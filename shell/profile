@@ -1,26 +1,20 @@
-# ~/.profile — POSIX login shell profile (sh, bash login, macOS/Linux)
-# bash login shells use ~/.bash_profile; zsh uses ~/.zshenv + ~/.zshrc.
-
-# Homebrew (macOS Apple Silicon, Linuxbrew, macOS Intel)
-if [ -x /opt/homebrew/bin/brew ]; then
-  eval "$(/opt/homebrew/bin/brew shellenv)"
-elif [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
-  eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-elif [ -x /usr/local/bin/brew ]; then
-  eval "$(/usr/local/bin/brew shellenv)"
-fi
+for brewExecutable in /opt/homebrew/bin/brew /home/linuxbrew/.linuxbrew/bin/brew /usr/local/bin/brew; do
+  if [ -x "$brewExecutable" ]; then
+    eval "$("$brewExecutable" shellenv)"
+    break
+  fi
+done
 
 case ":$PATH:" in
   *":$HOME/.local/bin:"*) ;;
   *) PATH="$HOME/.local/bin:$PATH"; export PATH ;;
 esac
 
-# Expose Homebrew's keg-only clang-tidy without shadowing the system clang.
-for llvm_bin in /opt/homebrew/opt/llvm/bin /usr/local/opt/llvm/bin; do
-  if [ -d "$llvm_bin" ]; then
+for llvmBinaryDirectory in /opt/homebrew/opt/llvm/bin /usr/local/opt/llvm/bin; do
+  if [ -d "$llvmBinaryDirectory" ]; then
     case ":$PATH:" in
-      *":$llvm_bin:"*) ;;
-      *) PATH="$PATH:$llvm_bin"; export PATH ;;
+      *":$llvmBinaryDirectory:"*) ;;
+      *) PATH="$PATH:$llvmBinaryDirectory"; export PATH ;;
     esac
   fi
 done
@@ -30,7 +24,6 @@ export VISUAL="${VISUAL:-$EDITOR}"
 export PAGER="${PAGER:-less}"
 export LESS="${LESS:--FRX}"
 
-# Default apps exposed to CLI tools (Google Chrome, Ghostty).
 if [ -z "${BROWSER:-}" ] && command -v google-chrome >/dev/null 2>&1; then
   export BROWSER=google-chrome
 fi

@@ -1,4 +1,3 @@
-# ~/.atom/snippets.cson — personal snippets
 '.source.js, .source.ts':
   'console.log':
     prefix: 'clg'

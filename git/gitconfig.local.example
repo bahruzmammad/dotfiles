@@ -1,12 +1,8 @@
-# Copy to ~/.gitconfig.local and fill in per machine. Never commit the real one.
-# install.sh creates this automatically from an existing ~/.gitconfig [user] block.
 
 [user]
 	name = Your Name
 	email = you@example.com
-	# signingkey = KEYID
 
-# GitHub CLI as the credential helper (requires: gh auth login)
 [credential "https://github.com"]
 	helper =
 	helper = !gh auth git-credential

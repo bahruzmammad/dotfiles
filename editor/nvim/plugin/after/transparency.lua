@@ -1,14 +1,12 @@
--- Make highlight groups transparent while preserving their other attributes
-local function make_transparent(name)
-	local ok, hl = pcall(vim.api.nvim_get_hl, 0, { name = name, link = false })
-	if ok then
-		hl.bg = nil
-		vim.api.nvim_set_hl(0, name, hl)
+local function clearHighlightBackground(highlightName)
+	local success, highlight = pcall(vim.api.nvim_get_hl, 0, { name = highlightName, link = false })
+	if success then
+		highlight.bg = nil
+		vim.api.nvim_set_hl(0, highlightName, highlight)
 	end
 end
 
-local groups = {
-	-- transparent background
+local transparentGroups = {
 	"Normal",
 	"NormalFloat",
 	"FloatBorder",
@@ -28,17 +26,14 @@ local groups = {
 	"TelescopeNormal",
 	"TelescopePromptBorder",
 	"TelescopePromptTitle",
-	-- neotree
 	"NeoTreeNormal",
 	"NeoTreeNormalNC",
 	"NeoTreeVertSplit",
 	"NeoTreeWinSeparator",
 	"NeoTreeEndOfBuffer",
-	-- nvim-tree
 	"NvimTreeNormal",
 	"NvimTreeVertSplit",
 	"NvimTreeEndOfBuffer",
-	-- notify
 	"NotifyINFOBody",
 	"NotifyERRORBody",
 	"NotifyWARNBody",
@@ -56,14 +51,13 @@ local groups = {
 	"NotifyDEBUGBorder",
 }
 
--- The current line goes see-through too, leaving its number to mark it. The
--- file tree marks its selection with that line alone, so it keeps the colour.
-local cursorline = vim.api.nvim_get_hl(0, { name = "CursorLine", link = false })
-if cursorline.bg then
-	vim.api.nvim_set_hl(0, "NeoTreeCursorLine", { bg = cursorline.bg })
+-- Keep the CursorLine background behind the file tree selection.
+local cursorLineHighlight = vim.api.nvim_get_hl(0, { name = "CursorLine", link = false })
+if cursorLineHighlight.bg then
+	vim.api.nvim_set_hl(0, "NeoTreeCursorLine", { bg = cursorLineHighlight.bg })
 end
-table.insert(groups, "CursorLine")
+table.insert(transparentGroups, "CursorLine")
 
-for _, name in ipairs(groups) do
-	make_transparent(name)
+for _, highlightName in ipairs(transparentGroups) do
+	clearHighlightBackground(highlightName)
 end

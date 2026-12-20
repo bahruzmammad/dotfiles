@@ -1,8 +1,4 @@
-# Linux packages for Arch/Omarchy: official repos (pacman) + AUR (yay/paru).
-# Regenerate: ./packages.sh --dump
-# Install:    ./packages.sh
-
-# --- pacman ---
+@pacman
 acpi
 alsa-utils
 amd-ucode
@@ -226,8 +222,7 @@ zsh
 zsh-autosuggestions
 zsh-completions
 zsh-syntax-highlighting
-
-# --- aur ---
+@aur
 ayugram-desktop-bin
 chruby
 excalidraw-desktop-bin

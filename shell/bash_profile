@@ -1,14 +1,8 @@
-# ~/.bash_profile — login shells
-# Works on macOS and Linux. Safe if any tool below is missing.
+for brewExecutable in /opt/homebrew/bin/brew /home/linuxbrew/.linuxbrew/bin/brew /usr/local/bin/brew; do
+  if [[ -x "$brewExecutable" ]]; then
+    eval "$("$brewExecutable" shellenv)"
+    break
+  fi
+done
 
-# Homebrew (macOS Apple Silicon, Linuxbrew, macOS Intel)
-if [[ -x /opt/homebrew/bin/brew ]]; then
-  eval "$(/opt/homebrew/bin/brew shellenv)"
-elif [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
-  eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-elif [[ -x /usr/local/bin/brew ]]; then
-  eval "$(/usr/local/bin/brew shellenv)"
-fi
-
-# Load interactive config
 [[ -f ~/.bashrc ]] && . ~/.bashrc

@@ -1,5 +1,3 @@
-// Settings in here override those in "Default/Preferences.sublime-settings",
-// and are overridden in turn by syntax-specific settings.
 {
 	"tab_size": 4,
 	"translate_tabs_to_spaces": true,
@@ -27,7 +25,6 @@
 		"FileIcons config (color).sublime-file-icons"
 	],
 
-	// --- NeoVintageous (Vim) Settings ---
 	"vintageous_use_ctrl_keys": true,
 	"vintageous_use_super_keys": false,
 	"vintageous_exit_when_quitting_last_window": true,

@@ -1,4 +1,3 @@
-# ~/.config/lazygit/config.yml — portable lazygit config
 gui:
   nerdFontsVersion: "3"
   showFileTree: true

@@ -1,4 +1,3 @@
-# ~/.editorconfig — shared defaults for all editors
 root = true
 
 [*]

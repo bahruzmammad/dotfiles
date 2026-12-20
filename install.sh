@@ -1,46 +1,32 @@
 #!/usr/bin/env bash
-# Install packages and link tracked configs from this repo into $HOME.
-# Idempotent; anything it replaces is backed up under ~/.dotfiles_backup/<timestamp>/.
-# Works on macOS, Linux and WSL (no GNU-only flags, bash 3.2 compatible).
-#
-#   ./install.sh                install packages, then link configs
-#   ./install.sh --no-packages  link configs only
-#   ./install.sh --packages     same as default (kept for compatibility)
-
 set -euo pipefail
 
-REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BACKUP="$HOME/.dotfiles_backup/$(date +%Y%m%d-%H%M%S)"
+repositoryDirectory="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+backupDirectory="$HOME/.dotfiles_backup/$(date +%Y%m%d-%H%M%S)"
 
-# Pick up tools installed by packages.sh (mise shims, cargo/local bins, keg-only
-# Homebrew LLVM for clang-tidy) before deciding which configs to link.
-for extra_path in \
+for extraPath in \
   "$HOME/.local/share/mise/shims" \
   "$HOME/.local/bin" \
   /opt/homebrew/opt/llvm/bin \
   /usr/local/opt/llvm/bin; do
-  if [[ -d "$extra_path" ]]; then
-    PATH="$PATH:$extra_path"
+  if [[ -d "$extraPath" ]]; then
+    PATH="$PATH:$extraPath"
   fi
 done
 export PATH
 
-# OS-specific config dirs
 case "$(uname -s)" in
   Darwin)
-    VSCODE_USER="$HOME/Library/Application Support/Code/User"
-    SUBLIME_DIR="$HOME/Library/Application Support/Sublime Text"
+    vscodeUserDirectory="$HOME/Library/Application Support/Code/User"
+    sublimeDirectory="$HOME/Library/Application Support/Sublime Text"
     ;;
   *)
-    VSCODE_USER="$HOME/.config/Code/User"
-    SUBLIME_DIR="$HOME/.config/sublime-text"
+    vscodeUserDirectory="$HOME/.config/Code/User"
+    sublimeDirectory="$HOME/.config/sublime-text"
     ;;
 esac
 
-# "source:target" — source relative to this repo, target relative to $HOME.
-# __vscode__ / __sublime__ expand to the OS-specific directories above.
-# Keep this list in sync with uninstall.sh.
-MANIFEST=(
+manifest=(
   "shell/bashrc:.bashrc"
   "shell/bash_profile:.bash_profile"
   "shell/inputrc:.inputrc"
@@ -80,10 +66,7 @@ MANIFEST=(
   "shell/mise/config.toml:.config/mise/config.toml"
 )
 
-# App commands that must exist before their config is linked. Multiple names
-# mean "any one of these" (e.g. zed on macOS, zeditor on Arch). Configs without
-# an entry are shell/editor-agnostic and always linked.
-config_requires() {
+requiredCommandsFor() {
   case "$1" in
     shell/starship.toml)            echo "starship" ;;
     shell/mise/config.toml)         echo "mise" ;;
@@ -110,65 +93,58 @@ config_requires() {
   esac
 }
 
-has_any_command() {
-  local name
-  for name in $1; do
-    if command -v "$name" >/dev/null 2>&1; then
+hasAnyCommand() {
+  local commandName
+  for commandName in $1; do
+    if command -v "$commandName" >/dev/null 2>&1; then
       return 0
     fi
   done
   return 1
 }
 
-resolve_target() {
+resolveTarget() {
   case "$1" in
-    __vscode__/*)  printf '%s/%s\n' "$VSCODE_USER" "${1#__vscode__/}" ;;
-    __sublime__/*) printf '%s/%s\n' "$SUBLIME_DIR" "${1#__sublime__/}" ;;
+    __vscode__/*)  printf '%s/%s\n' "$vscodeUserDirectory" "${1#__vscode__/}" ;;
+    __sublime__/*) printf '%s/%s\n' "$sublimeDirectory" "${1#__sublime__/}" ;;
     *)             printf '%s/%s\n' "$HOME" "$1" ;;
   esac
 }
 
-# Preserve the [user] block of an existing ~/.gitconfig in ~/.gitconfig.local
-# before the tracked gitconfig (which has no [user]) replaces it.
-migrate_git_identity() {
-  local cfg="$HOME/.gitconfig" local_cfg="$HOME/.gitconfig.local"
-  [[ -f "$cfg" && ! -L "$cfg" ]] || return 0
-  [[ -e "$local_cfg" ]] && return 0
+migrateGitIdentity() {
+  local configPath="$HOME/.gitconfig"
+  local localConfigPath="$HOME/.gitconfig.local"
+  [[ -f "$configPath" && ! -L "$configPath" ]] || return 0
+  [[ -e "$localConfigPath" ]] && return 0
 
-  local name email signingkey
-  name="$(git config --file "$cfg" --get user.name 2>/dev/null || true)"
-  email="$(git config --file "$cfg" --get user.email 2>/dev/null || true)"
-  signingkey="$(git config --file "$cfg" --get user.signingkey 2>/dev/null || true)"
-  if [[ -z "$name" && -z "$email" && -z "$signingkey" ]]; then
+  local userName userEmail signingKey
+  userName="$(git config --file "$configPath" --get user.name 2>/dev/null || true)"
+  userEmail="$(git config --file "$configPath" --get user.email 2>/dev/null || true)"
+  signingKey="$(git config --file "$configPath" --get user.signingkey 2>/dev/null || true)"
+  if [[ -z "$userName" && -z "$userEmail" && -z "$signingKey" ]]; then
     return 0
   fi
 
   {
-    echo "# Machine-local Git identity. Created by install.sh; never commit."
     echo "[user]"
-    if [[ -n "$name" ]]; then printf '\tname = %s\n' "$name"; fi
-    if [[ -n "$email" ]]; then printf '\temail = %s\n' "$email"; fi
-    if [[ -n "$signingkey" ]]; then printf '\tsigningkey = %s\n' "$signingkey"; fi
-  } > "$local_cfg"
-  chmod 600 "$local_cfg"
+    if [[ -n "$userName" ]]; then printf '\tname = %s\n' "$userName"; fi
+    if [[ -n "$userEmail" ]]; then printf '\temail = %s\n' "$userEmail"; fi
+    if [[ -n "$signingKey" ]]; then printf '\tsigningkey = %s\n' "$signingKey"; fi
+  } > "$localConfigPath"
+  chmod 600 "$localConfigPath"
   printf 'MIGRATED  ~/.gitconfig [user] -> ~/.gitconfig.local\n'
 }
 
-# Create ~/.gitconfig.local on a fresh machine so Git works without manual
-# setup. Override the defaults with DOTFILES_GIT_NAME / DOTFILES_GIT_EMAIL.
-create_default_git_identity() {
-  local cfg="$HOME/.gitconfig.local"
-  [[ -e "$cfg" ]] && return 0
-  local name="${DOTFILES_GIT_NAME:-Bahruz Mammadov}"
-  local email="${DOTFILES_GIT_EMAIL:-bahruzmammadov.dev@gmail.com}"
+createDefaultGitIdentity() {
+  local localConfigPath="$HOME/.gitconfig.local"
+  [[ -e "$localConfigPath" ]] && return 0
+  local defaultName="${DOTFILES_GIT_NAME:-Bahruz Mammadov}"
+  local defaultEmail="${DOTFILES_GIT_EMAIL:-bahruzmammadov.dev@gmail.com}"
   {
-    echo "# Machine-local Git identity. Created by install.sh; never commit."
-    echo "# Override with DOTFILES_GIT_NAME / DOTFILES_GIT_EMAIL before running install.sh."
     echo "[user]"
-    printf '\tname = %s\n' "$name"
-    printf '\temail = %s\n' "$email"
+    printf '\tname = %s\n' "$defaultName"
+    printf '\temail = %s\n' "$defaultEmail"
     echo
-    echo "# GitHub CLI as the credential helper (run: gh auth login)"
     echo '[credential "https://github.com"]'
     printf '\thelper =\n'
     printf '\thelper = !gh auth git-credential\n'
@@ -176,61 +152,72 @@ create_default_git_identity() {
     echo '[credential "https://gist.github.com"]'
     printf '\thelper =\n'
     printf '\thelper = !gh auth git-credential\n'
-  } > "$cfg"
-  chmod 600 "$cfg"
+  } > "$localConfigPath"
+  chmod 600 "$localConfigPath"
   printf 'CREATED   ~/.gitconfig.local (default identity)\n'
 }
 
-LINKED_N=0
-OK_N=0
-SKIP_N=0
+linkedCount=0
+alreadyLinkedCount=0
+skippedCount=0
 
-link_one() {
-  local src="$REPO/$1" target requires
-  target="$(resolve_target "$2")"
+linkConfig() {
+  local entry="$1"
+  local sourcePath="$repositoryDirectory/${entry%%:*}"
+  local targetPath
+  targetPath="$(resolveTarget "${entry#*:}")"
 
-  if [[ ! -e "$src" ]]; then
-    printf 'SKIP      %s (missing in repo)\n' "$1"
-    SKIP_N=$((SKIP_N + 1))
+  if [[ ! -e "$sourcePath" ]]; then
+    printf 'SKIP      %s (missing in repo)\n' "${entry%%:*}"
+    skippedCount=$((skippedCount + 1))
     return 0
   fi
 
-  requires="$(config_requires "$1")"
-  if [[ -n "$requires" ]] && ! has_any_command "$requires"; then
-    printf 'SKIP      %s (requires %s)\n' "$1" "${requires// / or }"
-    SKIP_N=$((SKIP_N + 1))
+  local requiredCommands
+  requiredCommands="$(requiredCommandsFor "${entry%%:*}")"
+  if [[ -n "$requiredCommands" ]] && ! hasAnyCommand "$requiredCommands"; then
+    printf 'SKIP      %s (requires %s)\n' "${entry%%:*}" "${requiredCommands// / or }"
+    skippedCount=$((skippedCount + 1))
     return 0
   fi
 
-  if [[ -L "$target" && "$(readlink "$target")" == "$src" ]]; then
-    printf 'OK        %s\n' "${target#"$HOME"/}"
-    OK_N=$((OK_N + 1))
+  if [[ -L "$targetPath" && "$(readlink "$targetPath")" == "$sourcePath" ]]; then
+    printf 'OK        %s\n' "${targetPath#"$HOME"/}"
+    alreadyLinkedCount=$((alreadyLinkedCount + 1))
     return 0
   fi
 
-  mkdir -p "$(dirname "$target")"
+  mkdir -p "$(dirname "$targetPath")"
 
-  if [[ -e "$target" || -L "$target" ]]; then
-    local rel="${target#"$HOME"/}"
-    local dest="$BACKUP/$rel"
-    mkdir -p "$(dirname "$dest")"
-    mv "$target" "$dest"
-    printf 'BACKUP    %s -> %s\n' "$rel" "${dest#"$HOME"/}"
+  if [[ -e "$targetPath" || -L "$targetPath" ]]; then
+    local relativePath="${targetPath#"$HOME"/}"
+    local backupPath="$backupDirectory/$relativePath"
+    mkdir -p "$(dirname "$backupPath")"
+    mv "$targetPath" "$backupPath"
+    printf 'BACKUP    %s -> %s\n' "$relativePath" "${backupPath#"$HOME"/}"
   fi
 
-  ln -s "$src" "$target"
-  printf 'LINKED    %s -> %s\n' "${target#"$HOME"/}" "$src"
-  LINKED_N=$((LINKED_N + 1))
+  ln -s "$sourcePath" "$targetPath"
+  printf 'LINKED    %s -> %s\n' "${targetPath#"$HOME"/}" "$sourcePath"
+  linkedCount=$((linkedCount + 1))
 }
 
-# --- Main -------------------------------------------------------------------
+usage() {
+  cat <<'USAGE'
+Install packages and link tracked configs from this repository into $HOME.
 
-DO_PACKAGES=1
+  ./install.sh                install packages, then link configs
+  ./install.sh --no-packages  link configs only
+  ./install.sh --packages     same as default
+USAGE
+}
+
+doPackages=1
 case "${1:-}" in
-  --packages) DO_PACKAGES=1 ;;
-  --no-packages|--links-only) DO_PACKAGES=0 ;;
+  --packages) doPackages=1 ;;
+  --no-packages|--links-only) doPackages=0 ;;
   -h|--help)
-    sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'
+    usage
     exit 0
     ;;
   "")
@@ -241,27 +228,27 @@ case "${1:-}" in
     ;;
 esac
 
-if [[ "$DO_PACKAGES" -eq 1 ]]; then
+if [[ "$doPackages" -eq 1 ]]; then
   echo "==> Installing packages first (use --no-packages to skip)"
-  "$REPO/packages.sh"
+  "$repositoryDirectory/packages.sh"
   echo
 fi
 
-migrate_git_identity
-create_default_git_identity
+migrateGitIdentity
+createDefaultGitIdentity
 
-for entry in "${MANIFEST[@]}"; do
-  link_one "${entry%%:*}" "${entry#*:}"
+for entry in "${manifest[@]}"; do
+  linkConfig "$entry"
 done
 
-if [[ "$DO_PACKAGES" -eq 1 ]]; then
-  "$REPO/packages.sh" --sync-neovim
+if [[ "$doPackages" -eq 1 ]]; then
+  "$repositoryDirectory/packages.sh" --sync-neovim
 fi
 
 echo
 echo "==> Summary"
-echo "  Configs: $LINKED_N linked, $OK_N already linked, $SKIP_N skipped"
-if [[ "$DO_PACKAGES" -eq 1 ]]; then
+echo "  Configs: $linkedCount linked, $alreadyLinkedCount already linked, $skippedCount skipped"
+if [[ "$doPackages" -eq 1 ]]; then
   echo "  Packages/defaults: installed/configured by packages.sh (summary above)"
 else
   echo "  Packages/defaults: skipped (--no-packages)"

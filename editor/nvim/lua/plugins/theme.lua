@@ -1,11 +1,9 @@
--- Use Omarchy's current theme when it exists (Arch/Omarchy), otherwise fall
--- back to gruvbox so the config works unchanged on macOS and other Linux.
-local omarchy_theme = vim.fn.expand("~/.local/state/omarchy/current/theme/neovim.lua")
+local omarchyThemePath = vim.fn.expand("~/.local/state/omarchy/current/theme/neovim.lua")
 
-if vim.fn.filereadable(omarchy_theme) == 1 then
-  local ok, spec = pcall(dofile, omarchy_theme)
-  if ok and type(spec) == "table" then
-    return spec
+if vim.fn.filereadable(omarchyThemePath) == 1 then
+  local themeLoaded, themeSpec = pcall(dofile, omarchyThemePath)
+  if themeLoaded and type(themeSpec) == "table" then
+    return themeSpec
   end
 end
 

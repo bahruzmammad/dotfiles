@@ -1,6 +1,3 @@
-# ~/.gitconfig — shared, portable settings. No [user] block here.
-# Machine-local identity/secrets live in ~/.gitconfig.local (untracked).
-
 [init]
 	defaultBranch = main
 
