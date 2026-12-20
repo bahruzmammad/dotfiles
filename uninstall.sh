@@ -4,6 +4,33 @@ set -euo pipefail
 repositoryDirectory="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 backupRootDirectory="$HOME/.dotfiles_backup"
 
+usage() {
+  cat <<'USAGE'
+Remove managed config links and restore backups.
+
+  ./uninstall.sh             remove every managed link
+  ./uninstall.sh <config>    remove one config by repo path or installed path
+USAGE
+}
+
+case "${1:-}" in
+  -h|--help)
+    usage
+    exit 0
+    ;;
+  -*)
+    echo "Unknown option: $1 (try --help)" >&2
+    exit 1
+    ;;
+esac
+
+if [[ $# -gt 1 ]]; then
+  usage >&2
+  exit 1
+fi
+
+filter="${1:-}"
+
 case "$(uname -s)" in
   Darwin)
     vscodeUserDirectory="$HOME/Library/Application Support/Code/User"
@@ -63,29 +90,58 @@ resolveTarget() {
   esac
 }
 
-latestBackupDirectory=""
-if [[ -d "$backupRootDirectory" ]]; then
-  latestBackupDirectory="$(find "$backupRootDirectory" -mindepth 1 -maxdepth 1 -type d | sort | tail -n 1)"
-fi
+matchesFilter() {
+  local sourceRelativePath="$1" targetPath="$2" relativePath="$3"
+  [[ -z "$filter" ]] && return 0
+  local normalizedFilter="${filter#"$HOME"/}"
+  normalizedFilter="${normalizedFilter#./}"
+  [[ "$normalizedFilter" == "$sourceRelativePath" ]] && return 0
+  [[ "$normalizedFilter" == "$relativePath" ]] && return 0
+  [[ "$filter" == "$targetPath" ]] && return 0
+  return 1
+}
+
+restoreLatestBackup() {
+  local relativePath="$1" targetPath="$2"
+  [[ -d "$backupRootDirectory" ]] || return 0
+  local backupDirectory
+  while IFS= read -r backupDirectory; do
+    if [[ -e "$backupDirectory/$relativePath" || -L "$backupDirectory/$relativePath" ]]; then
+      mkdir -p "$(dirname "$targetPath")"
+      mv "$backupDirectory/$relativePath" "$targetPath"
+      printf 'RESTORED  %s (from %s)\n' "$relativePath" "${backupDirectory#"$HOME"/}"
+      return 0
+    fi
+  done < <(find "$backupRootDirectory" -mindepth 1 -maxdepth 1 -type d | LC_ALL=C sort -r)
+  return 0
+}
+
+matchedCount=0
 
 for entry in "${manifest[@]}"; do
-  sourcePath="$repositoryDirectory/${entry%%:*}"
+  sourceRelativePath="${entry%%:*}"
+  sourcePath="$repositoryDirectory/$sourceRelativePath"
   targetPath="$(resolveTarget "${entry#*:}")"
   relativePath="${targetPath#"$HOME"/}"
+
+  if ! matchesFilter "$sourceRelativePath" "$targetPath" "$relativePath"; then
+    continue
+  fi
+  matchedCount=$((matchedCount + 1))
 
   if [[ -L "$targetPath" && "$(readlink "$targetPath")" == "$sourcePath" ]]; then
     rm "$targetPath"
     printf 'REMOVED   %s\n' "$relativePath"
+    restoreLatestBackup "$relativePath" "$targetPath"
   else
     printf 'SKIP      %s (not a symlink into this repo)\n' "$relativePath"
   fi
-
-  if [[ -n "$latestBackupDirectory" && -e "$latestBackupDirectory/$relativePath" ]]; then
-    mkdir -p "$(dirname "$targetPath")"
-    mv "$latestBackupDirectory/$relativePath" "$targetPath"
-    printf 'RESTORED  %s (from %s)\n' "$relativePath" "${latestBackupDirectory#"$HOME"/}"
-  fi
 done
 
+if [[ -n "$filter" && "$matchedCount" -eq 0 ]]; then
+  echo "No tracked config matches: $filter" >&2
+  exit 1
+fi
+
 echo
-echo "Uninstalled. Open a new shell to pick up the restored files."
+echo "Finished. Open a new shell to pick up the restored files."
