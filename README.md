@@ -3,41 +3,95 @@
 Personal dotfiles and environment configuration.
 
 ## Layout
-Top-level folders hold shell, git, editor, terminal, language, database, Docker, package and archive configuration. Tracked configs are listed in the `manifest` arrays in `install.sh` and `uninstall.sh`, which map each repository path to its destination.
+
+The repository keeps tracked configuration files grouped by application domain and links them into the home directory as symlinks. Each tracked path is registered in the `manifest` array in `install.sh` and `uninstall.sh`, where the value before the colon is the repository path and the value after it is the destination. Special prefixes resolve platform-specific destinations, so `__vscode__` points to the VS Code user directory and `__sublime__` points to the Sublime Text user directory. Existing destination files are moved into `~/.dotfiles_backup/<timestamp>` before a link is created.
+
+### Root files
+
+`install.sh` is the main entry point. It runs `packages.sh` when package installation is enabled, migrates an existing Git identity, creates `~/.gitconfig.local` when needed, links every available tracked config, and syncs Neovim plugins. `uninstall.sh` removes managed symlinks and restores the newest matching backup, for either every tracked config or a single selected config. `packages.sh` installs packages, applies runtime and default-application settings, syncs Neovim plugins, and can dump the current package state. `README.md` documents setup and daily workflows. `.gitignore` excludes local secrets and editor clutter, while `.gitattributes` normalizes text files to LF line endings.
+
+### shell
+
+This folder holds interactive shell configuration. `bashrc`, `bash_profile`, `profile`, `zshenv` and `zshrc` set history, completion, aliases, PATH entries, tool initialization for starship, zoxide, fzf and mise, and default `EDITOR`, `VISUAL`, `PAGER`, `BROWSER` and `TERMINAL` values. `inputrc` configures readline history search and word movement. `starship.toml` defines the minimal prompt. `mise/config.toml` declares the shared Node.js, Prettier and TypeScript tools, and `prettier/` holds the Prettier formatting options and ignore rules linked to `~/.prettierrc` and `~/.prettierignore`.
+
+### git
+
+`gitconfig` defines Git defaults such as branch naming, rebasing, merge display, aliases and the global ignore file. It includes `~/.gitconfig.local` for machine-specific values. `gitignore_global` excludes common build and system artifacts, and `gitconfig.local.example` shows the expected local identity and credential format. `gh/config.yml` stores non-secret GitHub CLI preferences, and `lazygit/config.yml` configures the terminal Git interface.
+
+### editor
+
+`nvim/` is a LazyVim configuration linked as a full directory to `~/.config/nvim`. Its `init.lua` loads LazyVim, `lua/config/` contains options, keymaps, autocmds, the lazy plugin manager setup and the remote clipboard module, and `lua/plugins/` defines themes and small plugin tweaks. `lazy-lock.json` pins plugin revisions, `lazyvim.json` records enabled extras, `stylua.toml` formats Lua, and `plugin/after/transparency.lua` adjusts highlight transparency. `vim/vimrc` provides the plain Vim configuration. `vscode/` holds settings and keybindings, `sublime/` holds preferences, package control, Prettier and hidden color scheme files, `zed/` holds settings, keymap and the `omazed` theme, and `editorconfig/editorconfig` provides shared whitespace rules.
+
+### terminal
+
+`tmux.conf` configures terminal multiplexing and clipboard integration, while `ghostty.config` configures the Ghostty terminal and its appearance. They are linked to `~/.config/tmux/tmux.conf` and `~/.config/ghostty/config`.
+
+### lang
+
+This folder holds language and build-tool configuration. `npm/npmrc` sets npm defaults, `pip/pip.conf` sets Python package behavior, `clang/` holds `clang-format` and `clang-tidy` styles, `gradle/gradle.properties` sets Gradle defaults, and `maven/settings.xml` configures Maven settings.
+
+### db
+
+`mariadb/my.cnf` configures local MariaDB or MySQL clients and is linked to `~/.my.cnf`. `postgresql/psqlrc` configures the interactive PostgreSQL client and is linked to `~/.psqlrc`. The scripts initialize and start database services, but they do not create databases, roles or passwords.
+
+### docker
+
+`config.json` contains the Docker client configuration linked to `~/.docker/config.json`. `daemon.json.example` is a reference daemon configuration that is not linked automatically and can be copied manually when needed.
+
+### packages
+
+`packages/linux.txt` lists Arch packages under `@pacman` for official repositories and under `@aur` for the AUR. `packages/Brewfile` lists Homebrew formulae, taps and casks. Running `./packages.sh --dump` refreshes the list for the current platform. On other Linux distributions, `packages.sh` installs its cross-distribution core tool list and skips unmapped extras.
+
+### archive
+
+`archive/` keeps disabled configurations for reference. It contains the discontinued Atom configuration, and the installer never links anything from this folder. `archive/README.md` explains that status.
+
+### .github
+
+`workflows/ci.yml` runs syntax checks, shellcheck, manifest consistency checks and configuration format validation. `workflows/test.yml` tests installation, single-config removal and full uninstallation in sandbox homes on Linux and macOS, then verifies WSL installation, removal and package dry-run output.
 
 ## Bootstrap on a new machine
+
+The shell bootstrap is the shortest path on a fresh Unix-like machine. It installs Git when missing, clones the repository to `~/Projects/dotfiles` or updates it with a fast-forward pull when it already exists, and runs `./install.sh`.
+
 ```sh
 curl -fsSL https://gist.githubusercontent.com/bahruzmammad/a3f3f6fc0a6e75d8dbe24bb482d94e60/raw/dotfiles-bootstrap.sh | bash
 ```
 
-The shell bootstrap clones the repository to `~/Projects/dotfiles` and runs the installer. To do the same manually, run:
+To clone and install manually, run the same two steps yourself:
 
 ```sh
 git clone https://github.com/bahruzmammad/dotfiles.git ~/Projects/dotfiles && cd ~/Projects/dotfiles && ./install.sh
 ```
 
-On Windows PowerShell, the bootstrap installs the desktop tools, configures WSL and runs the same shell bootstrap:
+On Windows, the PowerShell bootstrap requests administrator access, installs Git, Chrome, VS Code, Windows Terminal, PowerShell 7, 7-Zip and Ghostty with winget, sets Windows Terminal as the default terminal, opens the default apps page for Chrome, enables systemd in the Ubuntu WSL distribution, installs curl and Git inside it, and then runs the shell bootstrap there.
 
 ```powershell
 irm https://gist.githubusercontent.com/bahruzmammad/a3f3f6fc0a6e75d8dbe24bb482d94e60/raw/dotfiles-bootstrap.ps1 | iex
 ```
 
 ## Usage
-Run `./install.sh` to install packages and link configurations, `./install.sh --no-packages` to refresh links only, and `./packages.sh` to install packages only.
+
+Run `./install.sh` to install packages and link configurations, `./install.sh --no-packages` to refresh links without touching packages, and `./packages.sh` to install packages and configure runtime services and default applications without linking files. `./packages.sh --dry-run` previews package and runtime actions, `./packages.sh --defaults` only applies default application handlers, `./packages.sh --sync-neovim` only syncs Neovim plugins, and `./packages.sh --dump` refreshes the package list for the current platform. During linking, a configuration is skipped when its application command is not installed, and an existing file at the destination is backed up before replacement.
 
 ## Machine-specific git identity
-Git identity and GitHub credential helpers live in `~/.gitconfig.local`, which is never tracked and is created on first install. Edit it to set your name, email or signing key. `DOTFILES_GIT_NAME` and `DOTFILES_GIT_EMAIL` override the defaults when the file is first created, and `git/gitconfig.local.example` shows the expected format.
+
+Git identity and GitHub credential helpers live in `~/.gitconfig.local`, which is untracked and included by `git/gitconfig`. On first install, an existing identity in a non-symlinked `~/.gitconfig` is migrated into `~/.gitconfig.local` without overwriting an existing local file. When no local file exists, the installer creates one with default name and email values, GitHub and Gist credential helpers backed by `gh auth git-credential`, and private permissions. Set `DOTFILES_GIT_NAME` and `DOTFILES_GIT_EMAIL` before the first install to override those defaults, and use `git/gitconfig.local.example` as a reference for manual editing.
 
 ## Adding a new config
-Place the file in the matching top-level folder, add a `source:target` entry to the `manifest` array in both `install.sh` and `uninstall.sh`, then run `./install.sh --no-packages`. The installer backs up any existing target and links the file only when its required command is available.
+
+Place the new file in the folder that matches its purpose. Add a `source:target` entry to the `manifest` array in both `install.sh` and `uninstall.sh`, using a target relative to the home directory or a special `__vscode__` or `__sublime__` prefix. If the config requires an application command before linking, also add a matching case in `requiredCommandsFor` in `install.sh`. Run `./install.sh --no-packages` to create the link. The installer reports whether the file was linked, already linked or skipped, backs up an existing destination first, and leaves the change visible in both the install and uninstall flows.
 
 ## Removing a single tracked config
-Run `./uninstall.sh <path>` with either the repository path, such as `editor/vim/vimrc`, or the installed path, such as `.vimrc`. The script removes only that symlink and restores its latest backup.
+
+Run `./uninstall.sh <path>` to remove one managed symlink without touching the rest. The path can be the repository path such as `editor/vim/vimrc`, the installed path relative to home such as `.vimrc`, or an absolute destination path. The script only removes a symlink that points into this repository, restores the newest backup for that destination when one exists, and exits with an error when the path matches no manifest entry.
 
 ## Uninstalling everything
-Run `./uninstall.sh` to remove all managed symlinks and restore their latest backups. Files that are not linked from this repository are left untouched.
+
+Run `./uninstall.sh` without arguments to remove every managed symlink and restore the newest backup for each destination. Destinations that are not symlinks into this repository are skipped, so unrelated files are left untouched, and installed packages, services and runtime settings remain in place. Open a new shell after uninstalling to pick up restored configuration files.
 
 ## Manual steps
+
 Run `gh auth login` once to authenticate and enable the Git credential helper, then sign out and back in to apply the zsh login shell and docker group; if the shell did not change, run `chsh -s "$(command -v zsh)"`.
 
 Create database users, databases and passwords for MariaDB/MySQL, PostgreSQL and MongoDB yourself, because the scripts only initialize and start the services. On WSL, keep systemd enabled in `/etc/wsl.conf` if services do not start.

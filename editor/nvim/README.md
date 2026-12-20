@@ -1,3 +1,3 @@
 # Neovim
 
-Personal Neovim configuration based on LazyVim, linked to `~/.config/nvim` by `install.sh`. Plugins are pinned in `lazy-lock.json` and synced during setup.
+This is a personal Neovim configuration based on LazyVim and linked as a whole directory to `~/.config/nvim` by `install.sh`. `init.lua` starts LazyVim, while `lua/config/` contains editor options, keymaps, autocmds, lazy plugin manager settings and the remote clipboard module used in terminal, tmux and SSH sessions. `lua/plugins/` defines the theme setup and small plugin adjustments, and `plugin/after/transparency.lua` adjusts highlight transparency. `lazyvim.json` records enabled LazyVim extras, `lazy-lock.json` pins plugin revisions, and `stylua.toml` defines Lua formatting rules. The installer syncs plugins during setup, and `:Lazy sync` can be run manually if the initial sync did not finish.
