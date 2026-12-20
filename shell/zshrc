@@ -23,6 +23,13 @@ bindkey '^[[1;5C' forward-word
 bindkey '^[[1;5D' backward-word
 
 # --- Prompt and shell integrations ----------------------------------------
+# Include mise shims so tools installed by mise (prettier, tsc, node) work
+# even in shells where `mise activate` is not loaded yet.
+case ":$PATH:" in
+  *":$HOME/.local/share/mise/shims:"*) ;;
+  *) export PATH="$HOME/.local/share/mise/shims:$PATH" ;;
+esac
+
 if command -v starship >/dev/null 2>&1; then
   eval "$(starship init zsh)"
 fi

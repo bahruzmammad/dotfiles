@@ -43,12 +43,14 @@ CORE_TOOLS=(
   "bat|bat|bat|bat"
   "eza|eza|eza|eza"
   "jq|jq|jq|jq"
-  "lazygit|lazygit|lazygit|"
+  "lazygit|lazygit|lazygit|lazygit"
   "mise|mise-bin|mise|"
   "node|nodejs|nodejs|nodejs"
   "npm|npm|npm|npm"
   "typescript|typescript||node-typescript"
+  "vim|vim|vim|vim"
   "python|python|python3|python3"
+  "pip|python-pip|python3-pip|python3-pip"
   "go|go|golang|golang-go"
   "rustup|rustup|rustup|rustup"
   "tree-sitter|tree-sitter-cli|tree-sitter-cli|tree-sitter-cli"
@@ -61,6 +63,8 @@ CORE_TOOLS=(
   "gcc|gcc|gcc|gcc"
   "g++|gcc|gcc-c++|g++"
   "clang|clang|clang|clang"
+  "clang-format|clang|clang-tools-extra|clang-format"
+  "clang-tidy|clang|clang-tools-extra|clang-tidy"
   "bison|bison|bison|bison"
   "boost|boost|boost-devel|libboost-all-dev"
   "bazelisk|bazelisk||"
@@ -145,7 +149,9 @@ ARCH_DUMP_EXTRAS=(
   npm
   openssl
   python
+  python-pip
   typescript
+  vim
   xz
 )
 

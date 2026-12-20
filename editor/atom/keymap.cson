@@ -1,4 +1,0 @@
-# ~/.atom/keymap.cson — custom Atom keybindings
-'atom-workspace':
-  'ctrl-alt-r': 'prettier-atom:format-file'
-  'ctrl-alt-shift-r': 'prettier-atom:format-selected'

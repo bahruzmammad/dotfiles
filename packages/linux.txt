@@ -195,6 +195,7 @@ usbutils
 uv
 uwsm
 vi
+vim
 visual-studio-code-bin
 vulkan-radeon
 webkitgtk-6.0

@@ -37,9 +37,17 @@ jobs:
           echo old-bashrc > "$HOME/.bashrc"
           echo old-zshrc > "$HOME/.zshrc"
 
+          STUB="$RUNNER_TEMP/stub-bin"
+          mkdir -p "$STUB"
+          for cmd in starship mise prettier gh lazygit nvim vim code subl zed tmux ghostty npm pip3 clang-format clang-tidy gradle mvn docker mariadb psql; do
+            printf '#!/bin/sh\nexit 0\n' > "$STUB/$cmd"
+            chmod +x "$STUB/$cmd"
+          done
+          export PATH="$STUB:$PATH"
+
           ./install.sh --no-packages
           ./install.sh --no-packages | tee "$RUNNER_TEMP/second.log"
-          test "$(grep -c '^OK' "$RUNNER_TEMP/second.log")" -eq 41
+          test "$(grep -c '^OK' "$RUNNER_TEMP/second.log")" -eq 37
           test -f "$HOME/.gitconfig.local"
           test "$(git config --file "$HOME/.gitconfig.local" --get user.email)" = "bahruzmammadov.dev@gmail.com"
 
@@ -60,7 +68,6 @@ jobs:
           test -L "$HOME/.prettierrc"
           test -L "$HOME/.clang-format"
           test -L "$HOME/.npmrc"
-          test -L "$HOME/.atom/config.cson"
           test -L "$HOME/.docker/config.json"
           test -L "$HOME/.config/pip/pip.conf"
           test -L "$HOME/.gradle/gradle.properties"
@@ -91,9 +98,17 @@ jobs:
           echo old-bashrc > "$HOME/.bashrc"
           echo old-zshrc > "$HOME/.zshrc"
 
+          STUB="$RUNNER_TEMP/stub-bin"
+          mkdir -p "$STUB"
+          for cmd in starship mise prettier gh lazygit nvim vim code subl zed tmux ghostty npm pip3 clang-format clang-tidy gradle mvn docker mariadb psql; do
+            printf '#!/bin/sh\nexit 0\n' > "$STUB/$cmd"
+            chmod +x "$STUB/$cmd"
+          done
+          export PATH="$STUB:$PATH"
+
           ./install.sh --no-packages
           ./install.sh --no-packages | tee "$RUNNER_TEMP/second.log"
-          test "$(grep -c '^OK' "$RUNNER_TEMP/second.log")" -eq 41
+          test "$(grep -c '^OK' "$RUNNER_TEMP/second.log")" -eq 37
           test "$(git config --file "$HOME/.gitconfig.local" --get user.email)" = "bahruzmammadov.dev@gmail.com"
 
           test -L "$HOME/.bashrc"
@@ -104,7 +119,6 @@ jobs:
           test -L "$HOME/Library/Application Support/Code/User/settings.json"
           test -L "$HOME/Library/Application Support/Code/User/keybindings.json"
           test -L "$HOME/Library/Application Support/Sublime Text/Packages/User/Preferences.sublime-settings"
-          test -L "$HOME/.atom/config.cson"
           test -L "$HOME/.docker/config.json"
           test -L "$HOME/.prettierrc"
           test -L "$HOME/.clang-format"
@@ -156,12 +170,20 @@ jobs:
           cp -a "$(pwd)" "$HOME/dotfiles"
           cd "$HOME/dotfiles"
 
+          STUB="$HOME/stub-bin"
+          mkdir -p "$STUB"
+          for cmd in starship mise prettier gh lazygit nvim vim code subl zed tmux ghostty npm pip3 clang-format clang-tidy gradle mvn docker mariadb psql; do
+            printf '#!/bin/sh\nexit 0\n' > "$STUB/$cmd"
+            chmod +x "$STUB/$cmd"
+          done
+          export PATH="$STUB:$PATH"
+
           bash -n install.sh uninstall.sh packages.sh shell/bashrc shell/bash_profile shell/profile
           zsh -n shell/zshrc shell/zshenv
 
           ./install.sh --no-packages
           ./install.sh --no-packages | tee "$HOME/second.log"
-          test "$(grep -c '^OK' "$HOME/second.log")" -eq 41
+          test "$(grep -c '^OK' "$HOME/second.log")" -eq 37
 
           test -L "$HOME/.bashrc"
           test -L "$HOME/.zshrc"
@@ -174,7 +196,6 @@ jobs:
           test -L "$HOME/.config/sublime-text/Packages/User/Preferences.sublime-settings"
           test -L "$HOME/.prettierrc"
           test -L "$HOME/.clang-format"
-          test -L "$HOME/.atom/config.cson"
           test -L "$HOME/.docker/config.json"
           test -L "$HOME/.my.cnf"
           test -L "$HOME/.psqlrc"

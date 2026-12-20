@@ -12,6 +12,19 @@ set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BACKUP="$HOME/.dotfiles_backup/$(date +%Y%m%d-%H%M%S)"
 
+# Pick up tools installed by packages.sh (mise shims, cargo/local bins, keg-only
+# Homebrew LLVM for clang-tidy) before deciding which configs to link.
+for extra_path in \
+  "$HOME/.local/share/mise/shims" \
+  "$HOME/.local/bin" \
+  /opt/homebrew/opt/llvm/bin \
+  /usr/local/opt/llvm/bin; do
+  if [[ -d "$extra_path" ]]; then
+    PATH="$PATH:$extra_path"
+  fi
+done
+export PATH
+
 # OS-specific config dirs
 case "$(uname -s)" in
   Darwin)
@@ -59,10 +72,6 @@ MANIFEST=(
   "lang/gradle/gradle.properties:.gradle/gradle.properties"
   "lang/maven/settings.xml:.m2/settings.xml"
   "docker/config.json:.docker/config.json"
-  "editor/atom/config.cson:.atom/config.cson"
-  "editor/atom/keymap.cson:.atom/keymap.cson"
-  "editor/atom/styles.less:.atom/styles.less"
-  "editor/atom/snippets.cson:.atom/snippets.cson"
   "db/mariadb/my.cnf:.my.cnf"
   "db/postgresql/psqlrc:.psqlrc"
   "terminal/tmux.conf:.config/tmux/tmux.conf"
@@ -70,6 +79,46 @@ MANIFEST=(
   "git/lazygit/config.yml:.config/lazygit/config.yml"
   "shell/mise/config.toml:.config/mise/config.toml"
 )
+
+# App commands that must exist before their config is linked. Multiple names
+# mean "any one of these" (e.g. zed on macOS, zeditor on Arch). Configs without
+# an entry are shell/editor-agnostic and always linked.
+config_requires() {
+  case "$1" in
+    shell/starship.toml)            echo "starship" ;;
+    shell/mise/config.toml)         echo "mise" ;;
+    shell/prettier/*)               echo "prettier" ;;
+    git/gh/config.yml)              echo "gh" ;;
+    git/lazygit/config.yml)         echo "lazygit" ;;
+    editor/nvim)                    echo "nvim" ;;
+    editor/vim/vimrc)               echo "vim" ;;
+    editor/vscode/*)                echo "code" ;;
+    editor/sublime/*)               echo "subl" ;;
+    editor/zed/*)                   echo "zed zeditor" ;;
+    terminal/tmux.conf)             echo "tmux" ;;
+    terminal/ghostty.config)        echo "ghostty" ;;
+    lang/npm/npmrc)                 echo "npm" ;;
+    lang/pip/pip.conf)              echo "pip pip3" ;;
+    lang/clang/clang-format)        echo "clang-format" ;;
+    lang/clang/clang-tidy)          echo "clang-tidy" ;;
+    lang/gradle/gradle.properties)  echo "gradle" ;;
+    lang/maven/settings.xml)        echo "mvn" ;;
+    docker/config.json)             echo "docker" ;;
+    db/mariadb/my.cnf)              echo "mariadb mysql" ;;
+    db/postgresql/psqlrc)           echo "psql" ;;
+    *)                              echo "" ;;
+  esac
+}
+
+has_any_command() {
+  local name
+  for name in $1; do
+    if command -v "$name" >/dev/null 2>&1; then
+      return 0
+    fi
+  done
+  return 1
+}
 
 resolve_target() {
   case "$1" in
@@ -133,11 +182,17 @@ create_default_git_identity() {
 }
 
 link_one() {
-  local src="$REPO/$1" target
+  local src="$REPO/$1" target requires
   target="$(resolve_target "$2")"
 
   if [[ ! -e "$src" ]]; then
     printf 'SKIP      %s (missing in repo)\n' "$1"
+    return 0
+  fi
+
+  requires="$(config_requires "$1")"
+  if [[ -n "$requires" ]] && ! has_any_command "$requires"; then
+    printf 'SKIP      %s (requires %s)\n' "$1" "${requires// / or }"
     return 0
   fi
 

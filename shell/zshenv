@@ -20,6 +20,16 @@ case ":$PATH:" in
   *) export PATH="$HOME/.local/bin:$PATH" ;;
 esac
 
+# Expose Homebrew's keg-only clang-tidy without shadowing the system clang.
+for llvm_bin in /opt/homebrew/opt/llvm/bin /usr/local/opt/llvm/bin; do
+  if [ -d "$llvm_bin" ]; then
+    case ":$PATH:" in
+      *":$llvm_bin:"*) ;;
+      *) export PATH="$PATH:$llvm_bin" ;;
+    esac
+  fi
+done
+
 export EDITOR="${EDITOR:-nvim}"
 export VISUAL="${VISUAL:-$EDITOR}"
 export PAGER="${PAGER:-less}"

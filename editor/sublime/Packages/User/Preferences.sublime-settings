@@ -37,6 +37,7 @@
 	"vintageous_smartcase": true,
 	"inverse_caret_state": true,
 	"caret_style": "phase",
-	"neovintageous_build_version": 13200, "vintageous_use_sys_clipboard": true
+	"neovintageous_build_version": 13200, "vintageous_use_sys_clipboard": true,
 
+	"font_size": 14,
 }

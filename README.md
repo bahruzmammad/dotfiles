@@ -25,11 +25,17 @@ cd ~/Projects/dotfiles
 ./install.sh
 ```
 
-- `./install.sh` installs packages for this first, links 41 config entries
-  into `$HOME` and syncs Neovim plugins; replaced files are backed up to
-  `~/.dotfiles_backup/<timestamp>/`. Re-running is safe.
+- `./install.sh` installs packages for this machine first, links 37 config
+  entries into `$HOME` and syncs Neovim plugins; replaced files are backed up
+  to `~/.dotfiles_backup/<timestamp>/`. Re-running is safe.
+- App configs are linked only when the matching command exists (e.g. `nvim`,
+  `code`, `subl`, `zed`/`zeditor`, `ghostty`, `vim`); everything else is
+  skipped with a `SKIP ... (requires ...)` line. `packages.sh` installs the
+  matching apps on Arch/Omarchy (via `linux.txt`), macOS (via `Brewfile`),
+  Fedora and Debian/Ubuntu/WSL (via mapped core tools).
 - `./install.sh --no-packages` skips package installation and only links
-  configs; `./packages.sh` installs packages without touching configs.
+  configs for apps already present; `./packages.sh` installs packages without
+  touching configs.
 - `~/.gitconfig.local` is migrated from an existing `~/.gitconfig` or created
   with the default identity (override with `DOTFILES_GIT_NAME`,
   `DOTFILES_GIT_EMAIL`).
@@ -41,7 +47,7 @@ cd ~/Projects/dotfiles
 | --- | --- |
 | `shell/` | bash, zsh, profile, inputrc, starship, mise, prettier |
 | `git/` | git, gh, lazygit |
-| `editor/` | nvim, vim, atom, vscode, sublime, zed, editorconfig |
+| `editor/` | nvim, vim, vscode, sublime, zed, editorconfig |
 | `terminal/` | tmux, ghostty |
 | `lang/` | clang, gradle, maven, npm, pip |
 | `db/` | MariaDB `my.cnf`, PostgreSQL `psqlrc` |
@@ -81,8 +87,8 @@ cd ~/Projects/dotfiles
    - MongoDB: `mongosh`; on Fedora/Debian install from the official MongoDB
      repository if needed (Homebrew tap and Arch AUR `mongodb-bin` are included).
 4. **Verify:** `mise ls`, `prettier --version`, `tsc --version`,
-   `nvim --headless +qa`, `clang-format --version`,
-   `java -version && mvn -v && gradle -v`.
+   `nvim --headless +qa`, `vim --version`, `clang-format --version`,
+   `clang-tidy --version`, `java -version && mvn -v && gradle -v`.
    Untrusted mise config: `mise trust ~/.config/mise/config.toml`.
    Missing Neovim plugins: run `:Lazy sync` in nvim.
 
@@ -121,6 +127,7 @@ untracked: `~/.gitconfig.local`, `~/.extra`, `~/.ssh/`, `gh/hosts.yml`.
 | `mise` untrusted config | `mise trust ~/.config/mise/config.toml`. |
 | Services inactive on WSL | Enable systemd, `wsl --shutdown`, reopen. |
 | Broken symlink | Re-run `./install.sh`. |
+| `SKIP ... (requires ...)` for a config | App not installed: run `./packages.sh` (or `./install.sh`), or install that app manually. |
 
 ## CI
 
