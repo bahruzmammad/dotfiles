@@ -6,6 +6,24 @@ Personal dotfiles and environment configuration.
 
 The repository keeps tracked configuration files grouped by application domain and links them into the home directory as symlinks. Each tracked path is registered in the `manifest` array in `install.sh` and `uninstall.sh`, where the value before the colon is the repository path and the value after it is the destination. Special prefixes resolve platform-specific destinations, so `__vscode__` points to the VS Code user directory and `__sublime__` points to the Sublime Text user directory. Existing destination files are moved into `~/.dotfiles_backup/<timestamp>` before a link is created.
 
+```text
+dotfiles/
+├── shell/        shell startup, starship, mise, prettier
+├── git/          git, gh, lazygit configs
+├── editor/       Neovim, Vim, VS Code, Sublime Text, Zed, EditorConfig
+├── terminal/     tmux, ghostty
+├── lang/         npm, pip, clang, gradle, maven
+├── db/           MariaDB, PostgreSQL
+├── docker/       Docker client and daemon example
+├── packages/     Homebrew Brewfile and Arch package list
+├── archive/      disabled Atom configuration
+├── .github/      CI and test workflows
+├── install.sh    install packages and link configs into $HOME
+├── uninstall.sh  remove managed links and restore backups
+├── packages.sh   install packages and configure runtime services
+└── README.md
+```
+
 ### Root files
 
 `install.sh` is the main entry point. It runs `packages.sh` when package installation is enabled, migrates an existing Git identity, creates `~/.gitconfig.local` when needed, links every available tracked config, and syncs Neovim plugins. `uninstall.sh` removes managed symlinks and restores the newest matching backup, for either every tracked config or a single selected config. `packages.sh` installs packages, applies runtime and default-application settings, syncs Neovim plugins, and can dump the current package state. `README.md` documents setup and daily workflows. `.gitignore` excludes local secrets and editor clutter, while `.gitattributes` normalizes text files to LF line endings.
@@ -74,21 +92,29 @@ irm https://gist.githubusercontent.com/bahruzmammad/a3f3f6fc0a6e75d8dbe24bb482d9
 
 Run `./install.sh` to install packages and link configurations, `./install.sh --no-packages` to refresh links without touching packages, and `./packages.sh` to install packages and configure runtime services and default applications without linking files. `./packages.sh --dry-run` previews package and runtime actions, `./packages.sh --defaults` only applies default application handlers, `./packages.sh --sync-neovim` only syncs Neovim plugins, and `./packages.sh --dump` refreshes the package list for the current platform. During linking, a configuration is skipped when its application command is not installed, and an existing file at the destination is backed up before replacement.
 
+## Packages
+
+The package lists are not symlinked, so package operations run from inside the repository. On macOS, `brew bundle --file=packages/Brewfile` installs the listed formulae and casks, `brew bundle cleanup --file=packages/Brewfile --force` removes items not in the list, and `brew bundle dump --file=packages/Brewfile --force` refreshes the list from the current system. On Arch, `./packages.sh` installs `packages/linux.txt` through pacman and an available AUR helper, and `./packages.sh --dump` regenerates that file. Elsewhere, `packages.sh` installs the cross-distribution core tools and skips packages without a mapping.
+
 ## Machine-specific git identity
 
 Git identity and GitHub credential helpers live in `~/.gitconfig.local`, which is untracked and included by `git/gitconfig`. On first install, an existing identity in a non-symlinked `~/.gitconfig` is migrated into `~/.gitconfig.local` without overwriting an existing local file. When no local file exists, the installer creates one with default name and email values, GitHub and Gist credential helpers backed by `gh auth git-credential`, and private permissions. Set `DOTFILES_GIT_NAME` and `DOTFILES_GIT_EMAIL` before the first install to override those defaults, and use `git/gitconfig.local.example` as a reference for manual editing.
 
 ## Adding a new config
 
-Place the new file in the folder that matches its purpose. Add a `source:target` entry to the `manifest` array in both `install.sh` and `uninstall.sh`, using a target relative to the home directory or a special `__vscode__` or `__sublime__` prefix. If the config requires an application command before linking, also add a matching case in `requiredCommandsFor` in `install.sh`. Run `./install.sh --no-packages` to create the link. The installer reports whether the file was linked, already linked or skipped, backs up an existing destination first, and leaves the change visible in both the install and uninstall flows.
+Place the new file in the folder that matches its purpose. Add a `source:target` entry to the `manifest` array in both `install.sh` and `uninstall.sh`, using a target relative to the home directory or a special `__vscode__` or `__sublime__` prefix. If the config requires an application command before linking, also add a matching case in `requiredCommandsFor` in `install.sh`. Run `./install.sh --no-packages` to create the link. The installer reports whether the file was linked, already linked or skipped, backs up an existing destination first, and leaves the change visible in both the install and uninstall flows. For example, a new prompt config is placed at `shell/example.toml`, registered as `shell/example.toml:.config/example.toml`, linked with `./install.sh --no-packages`, and then committed with the manifest updates.
 
 ## Removing a single tracked config
 
-Run `./uninstall.sh <path>` to remove one managed symlink without touching the rest. The path can be the repository path such as `editor/vim/vimrc`, the installed path relative to home such as `.vimrc`, or an absolute destination path. The script only removes a symlink that points into this repository, restores the newest backup for that destination when one exists, and exits with an error when the path matches no manifest entry.
+Run `./uninstall.sh <path>` to remove one managed symlink without touching the rest. The path can be the repository path such as `editor/vim/vimrc`, the installed path relative to home such as `.vimrc`, or an absolute destination path. The script only removes a symlink that points into this repository, restores the newest backup for that destination when one exists, and exits with an error when the path matches no manifest entry. To retire a config permanently instead of only unlinking it, also delete its file from the repository and remove its entry from the `manifest` arrays in `install.sh` and `uninstall.sh`.
 
 ## Uninstalling everything
 
-Run `./uninstall.sh` without arguments to remove every managed symlink and restore the newest backup for each destination. Destinations that are not symlinks into this repository are skipped, so unrelated files are left untouched, and installed packages, services and runtime settings remain in place. Open a new shell after uninstalling to pick up restored configuration files.
+Run `./uninstall.sh` without arguments to remove every managed symlink and restore the newest backup for each destination. Destinations that are not symlinks into this repository are skipped, so unrelated files are left untouched, and installed packages, services and runtime settings remain in place. The repository itself is untouched, so delete the clone manually if you want it gone. Open a new shell after uninstalling to pick up restored configuration files.
+
+## What is intentionally not tracked
+
+Sensitive material stays outside the repository, including SSH keys, GPG keys, authentication tokens, secret environment files and the machine-local `~/.gitconfig.local`. Shell history, completion caches, editor swap files and language toolchains or caches are also excluded, along with framework installs such as Oh My Zsh and language runtime directories. The root `.gitignore` ignores local overrides, environment files, backups, swap files and common system clutter, and the bootstrap creates machine-specific files separately.
 
 ## Manual steps
 
