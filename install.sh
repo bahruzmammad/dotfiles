@@ -181,23 +181,30 @@ create_default_git_identity() {
   printf 'CREATED   ~/.gitconfig.local (default identity)\n'
 }
 
+LINKED_N=0
+OK_N=0
+SKIP_N=0
+
 link_one() {
   local src="$REPO/$1" target requires
   target="$(resolve_target "$2")"
 
   if [[ ! -e "$src" ]]; then
     printf 'SKIP      %s (missing in repo)\n' "$1"
+    SKIP_N=$((SKIP_N + 1))
     return 0
   fi
 
   requires="$(config_requires "$1")"
   if [[ -n "$requires" ]] && ! has_any_command "$requires"; then
     printf 'SKIP      %s (requires %s)\n' "$1" "${requires// / or }"
+    SKIP_N=$((SKIP_N + 1))
     return 0
   fi
 
   if [[ -L "$target" && "$(readlink "$target")" == "$src" ]]; then
     printf 'OK        %s\n' "${target#"$HOME"/}"
+    OK_N=$((OK_N + 1))
     return 0
   fi
 
@@ -213,6 +220,7 @@ link_one() {
 
   ln -s "$src" "$target"
   printf 'LINKED    %s -> %s\n' "${target#"$HOME"/}" "$src"
+  LINKED_N=$((LINKED_N + 1))
 }
 
 # --- Main -------------------------------------------------------------------
@@ -250,5 +258,14 @@ if [[ "$DO_PACKAGES" -eq 1 ]]; then
   "$REPO/packages.sh" --sync-neovim
 fi
 
+echo
+echo "==> Summary"
+echo "  Configs: $LINKED_N linked, $OK_N already linked, $SKIP_N skipped"
+if [[ "$DO_PACKAGES" -eq 1 ]]; then
+  echo "  Packages/defaults: installed/configured by packages.sh (summary above)"
+else
+  echo "  Packages/defaults: skipped (--no-packages)"
+fi
+echo "  Default apps: browser=Google Chrome, editor=nvim/VS Code, terminal=Ghostty"
 echo
 echo "Done. Restart your shell or run: source ~/.bashrc"

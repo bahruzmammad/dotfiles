@@ -85,6 +85,8 @@ jobs:
           ./packages.sh --dry-run | tee "$RUNNER_TEMP/packages.log"
           grep -q 'would configure shell, mise tools' "$RUNNER_TEMP/packages.log"
           grep -q 'would add user to docker group' "$RUNNER_TEMP/packages.log"
+          grep -q 'would set default apps' "$RUNNER_TEMP/packages.log"
+          grep -q '==> Summary' "$RUNNER_TEMP/packages.log"
 
   macos:
     runs-on: macos-latest
@@ -134,6 +136,8 @@ jobs:
           ./packages.sh --dry-run | tee "$RUNNER_TEMP/packages.log"
           grep -q 'would configure shell, mise tools' "$RUNNER_TEMP/packages.log"
           grep -q 'colima' "$RUNNER_TEMP/packages.log"
+          grep -q 'would set default apps' "$RUNNER_TEMP/packages.log"
+          grep -q '==> Summary' "$RUNNER_TEMP/packages.log"
 
       - name: Validate Brewfile entries exist
         run: |
@@ -205,4 +209,6 @@ jobs:
           test ! -L "$HOME/.zshrc"
           test ! -L "$HOME/.config/nvim"
 
-          ./packages.sh --dry-run
+          ./packages.sh --dry-run | tee "$HOME/packages.log"
+          grep -q 'would set default apps' "$HOME/packages.log"
+          grep -q '==> Summary' "$HOME/packages.log"

@@ -29,3 +29,13 @@ export EDITOR="${EDITOR:-nvim}"
 export VISUAL="${VISUAL:-$EDITOR}"
 export PAGER="${PAGER:-less}"
 export LESS="${LESS:--FRX}"
+
+# Default apps exposed to CLI tools (Google Chrome, Ghostty).
+if [ -z "${BROWSER:-}" ] && command -v google-chrome >/dev/null 2>&1; then
+  export BROWSER=google-chrome
+fi
+if [ -z "${TERMINAL:-}" ]; then
+  if command -v ghostty >/dev/null 2>&1; then export TERMINAL=ghostty
+  elif command -v xdg-terminal-exec >/dev/null 2>&1; then export TERMINAL=xdg-terminal-exec
+  fi
+fi

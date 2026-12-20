@@ -6,6 +6,7 @@
 #   ./packages.sh              install packages
 #   ./packages.sh --dry-run    show what would be installed (no changes)
 #   ./packages.sh --dump       refresh packages/Brewfile (macOS) or packages/linux.txt (Arch)
+#   ./packages.sh --defaults   apply default app handlers (xdg-settings/xdg-mime) only
 #   ./packages.sh --sync-neovim  sync Neovim LazyVim plugins only
 #   ./packages.sh --help
 
@@ -17,9 +18,10 @@ MODE="install"
 case "${1:-}" in
   --dump|--update) MODE="dump" ;;
   --dry-run)       MODE="dry-run" ;;
+  --defaults)      MODE="defaults" ;;
   --sync-neovim)   MODE="sync" ;;
   -h|--help)
-    sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
     exit 0
     ;;
   "") ;;
@@ -34,6 +36,7 @@ CORE_TOOLS=(
   "git|git|git|git"
   "gh|github-cli|gh|gh"
   "neovim|neovim|neovim|neovim"
+  "xdg-utils|xdg-utils|xdg-utils|xdg-utils"
   "tmux|tmux|tmux|tmux"
   "starship|starship|starship|"
   "zoxide|zoxide|zoxide|zoxide"
@@ -152,6 +155,7 @@ ARCH_DUMP_EXTRAS=(
   python-pip
   typescript
   vim
+  xdg-utils
   xz
 )
 
@@ -442,6 +446,105 @@ setup_macos_runtime() {
   fi
 }
 
+default_desktop_file() {
+  local id dir
+  for id in "$@"; do
+    for dir in /usr/share/applications /usr/local/share/applications "$HOME/.local/share/applications"; do
+      if [[ -e "$dir/$id" ]]; then
+        printf '%s\n' "$id"
+        return 0
+      fi
+    done
+  done
+  return 1
+}
+
+setup_default_apps() {
+  local browser="" terminal="" editor="" file_manager="" media_player=""
+  if [[ "$(uname -s)" == "Darwin" ]]; then
+    echo "==> default apps: shell exports BROWSER/EDITOR/TERMINAL; set GUI defaults in System Settings"
+    return 0
+  fi
+
+  if command -v xdg-mime >/dev/null 2>&1 || command -v xdg-settings >/dev/null 2>&1; then
+    browser="$(default_desktop_file com.google.Chrome.desktop google-chrome.desktop || true)"
+    terminal="$(default_desktop_file com.mitchellh.ghostty.desktop ghostty.desktop xdg-terminal-exec.desktop || true)"
+    editor="$(default_desktop_file com.microsoft.VSCode.desktop code.desktop sublime_text.desktop dev.zed.Zed.desktop || true)"
+    file_manager="$(default_desktop_file folio.desktop org.gnome.Nautilus.desktop org.gnome.nautilus.desktop thunar.desktop org.kde.dolphin.desktop || true)"
+    media_player="$(default_desktop_file mpv.desktop vlc.desktop org.gnome.Totem.desktop || true)"
+  fi
+
+  if { [[ -z "$browser" && -z "$terminal" && -z "$editor" && -z "$file_manager" && -z "$media_player" ]]; } \
+    || ! command -v xdg-mime >/dev/null 2>&1; then
+    echo "  xdg-utils not available; skipped default application handlers"
+    return 0
+  fi
+
+  if command -v omarchy >/dev/null 2>&1; then
+    if [[ -n "$browser" ]] && command -v google-chrome >/dev/null 2>&1; then
+      omarchy default browser chrome >/dev/null 2>&1 || true
+    fi
+    if [[ -n "$terminal" ]] && command -v ghostty >/dev/null 2>&1; then
+      omarchy default terminal ghostty >/dev/null 2>&1 || true
+    fi
+    local current_editor=""
+    current_editor="$(omarchy default editor 2>/dev/null | tail -n 1 || true)"
+    if [[ -n "$editor" ]] && command -v code >/dev/null 2>&1 \
+      && { [[ -z "$current_editor" ]] || [[ "$current_editor" == "plain" ]]; }; then
+      omarchy default editor code >/dev/null 2>&1 || true
+    fi
+  fi
+
+  if [[ -n "$browser" ]]; then
+    if command -v xdg-settings >/dev/null 2>&1; then
+      xdg-settings set default-web-browser "$browser" >/dev/null 2>&1 || true
+    fi
+    xdg-mime default "$browser" x-scheme-handler/http x-scheme-handler/https text/html application/xhtml+xml >/dev/null 2>&1 || true
+    echo "==> default browser: $browser"
+  fi
+  if [[ -n "$terminal" ]]; then
+    xdg-mime default "$terminal" x-scheme-handler/terminal >/dev/null 2>&1 || true
+    echo "==> default terminal: $terminal"
+  fi
+  if [[ -n "$editor" ]]; then
+    xdg-mime default "$editor" text/plain text/markdown application/json >/dev/null 2>&1 || true
+    echo "==> default editor: $editor"
+  fi
+  if [[ -n "$file_manager" ]]; then
+    xdg-mime default "$file_manager" inode/directory >/dev/null 2>&1 || true
+    echo "==> default file manager: $file_manager"
+  fi
+  if [[ -n "$media_player" ]]; then
+    xdg-mime default "$media_player" video/mp4 video/webm video/x-matroska audio/mpeg audio/flac audio/ogg >/dev/null 2>&1 || true
+    echo "==> default media player: $media_player"
+  fi
+}
+
+print_summary() {
+  local pm="unknown"
+  if [[ "$(uname -s)" == "Darwin" ]]; then
+    pm="Homebrew (packages/Brewfile)"
+  elif command -v pacman >/dev/null 2>&1; then
+    pm="pacman + yay/paru (packages/linux.txt)"
+  elif command -v dnf >/dev/null 2>&1 || command -v dnf5 >/dev/null 2>&1; then
+    pm="dnf (CORE_TOOLS + bazelisk/prettier fallbacks)"
+  elif command -v apt-get >/dev/null 2>&1; then
+    pm="apt (CORE_TOOLS + bazelisk/prettier fallbacks)"
+  fi
+  echo
+  echo "==> Summary"
+  echo "  Package manager: $pm"
+  echo "  Default apps: browser=Google Chrome, terminal=Ghostty, editor=VS Code/Sublime/Zed"
+  echo "  Shell defaults: BROWSER=google-chrome, EDITOR=nvim, VISUAL=nvim, TERMINAL=ghostty/xdg-terminal-exec"
+  echo "  Config apps covered: nvim, vim, VS Code, Sublime Text, Zed, Ghostty, tmux, lazygit, gh,"
+  echo "    starship, mise, prettier, npm, pip, clang-format, clang-tidy, gradle, maven, docker, MariaDB, PostgreSQL"
+  if [[ "$MODE" == "dry-run" ]]; then
+    echo "  Dry-run: no changes were made"
+  else
+    echo "  Configs are linked by install.sh only when their app command is present"
+  fi
+}
+
 setup_machine() {
   if [[ "$MODE" == "dry-run" ]]; then
     echo "==> would configure shell, mise tools, Neovim plugins and services"
@@ -450,6 +553,7 @@ setup_machine() {
     else
       echo "==> would add user to docker group and start docker/mariadb/postgresql/mongodb"
     fi
+    echo "==> would set default apps: browser=Google Chrome, terminal=Ghostty, editor=VS Code/Sublime/Zed, media player=mpv/VLC"
     return 0
   fi
 
@@ -462,6 +566,7 @@ setup_machine() {
   install_mise_binary
   install_mise_tools
   sync_neovim_plugins
+  setup_default_apps
 }
 
 # --- dnf / apt (Fedora, Debian, Ubuntu, Mint, WSL...) -----------------------
@@ -510,9 +615,17 @@ if [[ "$MODE" == "sync" ]]; then
   exit 0
 fi
 
+if [[ "$MODE" == "defaults" ]]; then
+  setup_default_apps
+  exit 0
+fi
+
 if [[ "$(uname -s)" == "Darwin" ]]; then
   macos
-  if [[ "$MODE" != "dump" ]]; then setup_machine; fi
+  if [[ "$MODE" != "dump" ]]; then
+    setup_machine
+    print_summary
+  fi
   exit 0
 fi
 
@@ -552,4 +665,5 @@ fi
 
 if [[ "$MODE" != "dump" ]]; then
   setup_machine
+  print_summary
 fi

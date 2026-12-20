@@ -1,5 +1,4 @@
 # Linux packages for Arch/Omarchy: official repos (pacman) + AUR (yay/paru).
-
 # Regenerate: ./packages.sh --dump
 # Install:    ./packages.sh
 
@@ -24,6 +23,7 @@ boost
 brightnessctl
 btop
 btrfs-progs
+calf
 chezmoi
 clang
 cmake
@@ -33,6 +33,7 @@ docker
 docker-buildx
 docker-compose
 dosfstools
+easyeffects
 efibootmgr
 exfatprogs
 expac
@@ -100,6 +101,7 @@ linux-firmware
 linux-omarchy
 linux-omarchy-headers
 llvm
+lsp-plugins
 lua51
 luarocks
 make
@@ -210,10 +212,12 @@ xdg-desktop-portal-gtk
 xdg-desktop-portal-hyprland
 xdg-terminal-exec
 xdg-user-dirs
+xdg-utils
 xorg-xrandr
 xz
 yay
 yt-dlp
+zam-plugins
 zbar
 zed
 zoxide
@@ -229,6 +233,9 @@ chruby
 excalidraw-desktop-bin
 excalidraw-desktop-bin-debug
 mongodb-bin
+mongodb-bin-debug
+mongosh-bin
+mongosh-bin-debug
 proton-vpn-omarchy
 ruby-install
 zsh-theme-powerlevel10k

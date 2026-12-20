@@ -33,9 +33,15 @@ cd ~/Projects/dotfiles
   skipped with a `SKIP ... (requires ...)` line. `packages.sh` installs the
   matching apps on Arch/Omarchy (via `linux.txt`), macOS (via `Brewfile`),
   Fedora and Debian/Ubuntu/WSL (via mapped core tools).
+- Default apps are configured automatically on Linux: Google Chrome as browser
+  (`xdg-settings` + `xdg-mime`, or `omarchy default browser chrome` on
+  Omarchy), Ghostty as terminal, VS Code/installed editor for text files,
+  folio/Nautilus/Thunar/Dolphin as file manager and mpv/VLC as media player.
+  Shell profiles export `BROWSER=google-chrome`, `EDITOR=nvim`, `VISUAL=nvim`
+  and `TERMINAL=ghostty` (or `xdg-terminal-exec`).
 - `./install.sh --no-packages` skips package installation and only links
   configs for apps already present; `./packages.sh` installs packages without
-  touching configs.
+  touching configs. Both print a short summary at the end.
 - `~/.gitconfig.local` is migrated from an existing `~/.gitconfig` or created
   with the default identity (override with `DOTFILES_GIT_NAME`,
   `DOTFILES_GIT_EMAIL`).
@@ -52,17 +58,23 @@ cd ~/Projects/dotfiles
 | `lang/` | clang, gradle, maven, npm, pip |
 | `db/` | MariaDB `my.cnf`, PostgreSQL `psqlrc` |
 | `docker/` | Docker CLI config, `daemon.json.example` |
-| `packages/` | `Brewfile` (macOS), `linux.txt` (Arch) |
+| `packages/` | `Brewfile` (macOS), `linux.txt` (Arch) — includes every app used on this machine |
+| `archive/` | disabled configs kept as backup (`atom/`; Atom is discontinued and not linked) |
 
 ## What the bootstrap does
 
 - **macOS:** installs Homebrew if missing, adds the `mongodb/brew` tap, runs
-  `brew bundle`, starts MySQL, PostgreSQL 14, MongoDB (via built-in
-  `brew services`) and Colima, installs mise tools and syncs Neovim plugins.
-- **Arch/Omarchy:** installs pacman + AUR packages (bootstraps `yay-bin` if
-  needed), enables and initialises Docker, MariaDB, PostgreSQL and MongoDB.
+  `brew bundle` (CLI tools, build tools, databases, Chrome, Steam, Ghostty,
+  VS Code, Sublime Text, Zed, …), starts MySQL, PostgreSQL 14, MongoDB (via
+  built-in `brew services`) and Colima, installs mise tools, syncs Neovim
+  plugins and sets shell defaults.
+- **Arch/Omarchy:** installs pacman + AUR packages from `linux.txt` (bootstraps
+  `yay-bin` if needed), enables and initialises Docker, MariaDB, PostgreSQL
+  and MongoDB, installs mise tools, syncs Neovim plugins and sets default apps
+  with `xdg-settings`/`xdg-mime`.
 - **Fedora:** installs mapped core tools with `dnf`, bazelisk and Prettier;
-  enables Docker, MariaDB, PostgreSQL and adds the user to `docker`.
+  enables Docker, MariaDB, PostgreSQL, adds the user to `docker` and sets
+  default apps where available.
 - **Debian/Ubuntu/WSL:** same as Fedora using `apt-get`; services use systemd
   or `service`.
 
@@ -88,7 +100,9 @@ cd ~/Projects/dotfiles
      repository if needed (Homebrew tap and Arch AUR `mongodb-bin` are included).
 4. **Verify:** `mise ls`, `prettier --version`, `tsc --version`,
    `nvim --headless +qa`, `vim --version`, `clang-format --version`,
-   `clang-tidy --version`, `java -version && mvn -v && gradle -v`.
+   `clang-tidy --version`, `java -version && mvn -v && gradle -v`,
+   `xdg-mime query default text/html` (Chrome), `omarchy default browser`
+   (Omarchy) and `echo "$BROWSER $EDITOR $TERMINAL"`.
    Untrusted mise config: `mise trust ~/.config/mise/config.toml`.
    Missing Neovim plugins: run `:Lazy sync` in nvim.
 
@@ -128,6 +142,7 @@ untracked: `~/.gitconfig.local`, `~/.extra`, `~/.ssh/`, `gh/hosts.yml`.
 | Services inactive on WSL | Enable systemd, `wsl --shutdown`, reopen. |
 | Broken symlink | Re-run `./install.sh`. |
 | `SKIP ... (requires ...)` for a config | App not installed: run `./packages.sh` (or `./install.sh`), or install that app manually. |
+| Default browser/terminal not applied | Re-run `./packages.sh` in a graphical session, or set with `xdg-settings`/`xdg-mime`; check `~/.config/mimeapps.list`. |
 
 ## CI
 
