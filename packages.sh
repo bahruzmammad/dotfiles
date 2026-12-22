@@ -13,6 +13,8 @@ Install or dump packages for this machine on macOS, Arch/Omarchy, Fedora, Debian
   ./packages.sh --defaults     apply default application handlers only
   ./packages.sh --sync-neovim  sync Neovim LazyVim plugins only
   ./packages.sh --help
+
+Windows: use packages/windows/winget.json (winget import) or the PowerShell bootstrap in README.
 USAGE
 }
 
@@ -95,6 +97,7 @@ coreTools=(
 )
 
 installMacOSPackages() {
+  local brewfile="$repositoryDirectory/packages/Brewfile"
   if ! command -v brew >/dev/null 2>&1; then
     if [[ "$mode" == "dry-run" ]]; then
       echo "==> macOS: Homebrew missing; would install Homebrew then packages"
@@ -121,17 +124,17 @@ installMacOSPackages() {
       if brew trust --help >/dev/null 2>&1; then
         brew trust "$tapName" >/dev/null 2>&1 || true
       fi
-    done < <(sed -n 's/^tap "\([^"]*\)".*/\1/p' "$repositoryDirectory/packages/Brewfile")
+    done < <(sed -n 's/^tap "\([^"]*\)".*/\1/p' "$brewfile")
   fi
   if [[ "$mode" == "dump" ]]; then
-    brew bundle dump --file="$repositoryDirectory/packages/Brewfile" --force
+    brew bundle dump --file="$brewfile" --force
   elif [[ "$mode" == "dry-run" ]]; then
     echo "==> macOS: brew bundle would install:"
-    brew bundle list --file="$repositoryDirectory/packages/Brewfile" --brews | sed 's/^/  brew /'
-    brew bundle list --file="$repositoryDirectory/packages/Brewfile" --casks | sed 's/^/  cask /'
+    brew bundle list --file="$brewfile" --brews | sed 's/^/  brew /'
+    brew bundle list --file="$brewfile" --casks | sed 's/^/  cask /'
   else
     echo "==> macOS: brew bundle"
-    brew bundle --file="$repositoryDirectory/packages/Brewfile"
+    brew bundle --file="$brewfile"
   fi
 }
 
@@ -256,16 +259,17 @@ installBazeliskBinary() {
     *) echo "  bazelisk: unsupported architecture $(uname -m), skipping"; return 0 ;;
   esac
   temporaryFile="$(mktemp)"
+  trap 'rm -f "$temporaryFile"' RETURN
   if command -v curl >/dev/null 2>&1; then
     if ! curl -fsSL "https://github.com/bazelbuild/bazelisk/releases/latest/download/$binaryAsset" -o "$temporaryFile"; then
-      rm -f "$temporaryFile"; echo "  bazelisk: download failed, skipping"; return 0
+      echo "  bazelisk: download failed, skipping"; return 0
     fi
   elif command -v wget >/dev/null 2>&1; then
     if ! wget -qO "$temporaryFile" "https://github.com/bazelbuild/bazelisk/releases/latest/download/$binaryAsset"; then
-      rm -f "$temporaryFile"; echo "  bazelisk: download failed, skipping"; return 0
+      echo "  bazelisk: download failed, skipping"; return 0
     fi
   else
-    rm -f "$temporaryFile"; echo "  bazelisk: curl and wget not found, skipping"; return 0
+    echo "  bazelisk: curl and wget not found, skipping"; return 0
   fi
   chmod +x "$temporaryFile"
   if [[ $EUID -ne 0 ]]; then sudoCommand="sudo"; fi
@@ -274,7 +278,6 @@ installBazeliskBinary() {
   else
     echo "  bazelisk: install to /usr/local/bin failed, skipping"
   fi
-  rm -f "$temporaryFile"
 }
 
 installPrettierWithNpm() {
@@ -615,8 +618,16 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
   exit 0
 fi
 
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*)
+    echo "Windows detected. Use the PowerShell bootstrap from README or install from packages/windows/winget.json:" >&2
+    echo "  winget import --import-file packages/windows/winget.json --accept-package-agreements --accept-source-agreements" >&2
+    exit 0
+    ;;
+esac
+
 if [[ "$(uname -s)" != "Linux" ]]; then
-  echo "Unsupported OS: $(uname -s). See packages/Brewfile or packages/linux.txt." >&2
+  echo "Unsupported OS: $(uname -s). See packages/Brewfile, packages/linux.txt, or packages/windows/winget.json." >&2
   exit 1
 fi
 

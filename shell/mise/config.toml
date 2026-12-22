@@ -1,4 +1,4 @@
 [tools]
-node = "26.15.0"
+node = "26.15.1"
 "npm:prettier" = "latest"
 "npm:typescript" = "latest"

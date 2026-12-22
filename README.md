@@ -15,7 +15,7 @@ dotfiles/
 ├── lang/         npm, pip, clang, gradle, maven
 ├── db/           MariaDB, PostgreSQL
 ├── docker/       Docker client and daemon example
-├── packages/     Homebrew Brewfile and Arch package list
+├── packages/     Homebrew Brewfile, Arch list, Windows winget manifest
 ├── archive/      disabled Atom configuration
 ├── .github/      CI and test workflows
 ├── install.sh    install packages and link configs into $HOME
@@ -58,7 +58,7 @@ This folder holds language and build-tool configuration. `npm/npmrc` sets npm de
 
 ### packages
 
-`packages/linux.txt` lists Arch packages under `@pacman` for official repositories and under `@aur` for the AUR. `packages/Brewfile` lists Homebrew formulae, taps and casks. Running `./packages.sh --dump` refreshes the list for the current platform. On other Linux distributions, `packages.sh` installs its cross-distribution core tool list and skips unmapped extras.
+`packages/linux.txt` lists Arch packages under `@pacman` for official repositories and under `@aur` for the AUR. `packages/Brewfile` lists Homebrew formulae, taps and casks. `packages/windows/winget.json` is a winget import manifest for the Windows apps installed by the bootstrap. Running `./packages.sh --dump` refreshes the list for the current platform. On other Linux distributions, `packages.sh` installs its cross-distribution core tool list and skips unmapped extras.
 
 ### archive
 
@@ -94,7 +94,7 @@ Run `./install.sh` to install packages and link configurations, `./install.sh --
 
 ## Packages
 
-The package lists are not symlinked, so package operations run from inside the repository. On macOS, `brew bundle --file=packages/Brewfile` installs the listed formulae and casks, `brew bundle cleanup --file=packages/Brewfile --force` removes items not in the list, and `brew bundle dump --file=packages/Brewfile --force` refreshes the list from the current system. On Arch, `./packages.sh` installs `packages/linux.txt` through pacman and an available AUR helper, and `./packages.sh --dump` regenerates that file. Elsewhere, `packages.sh` installs the cross-distribution core tools and skips packages without a mapping.
+The package lists are not symlinked, so package operations run from inside the repository. On macOS, `brew bundle --file=packages/Brewfile` installs the listed formulae and casks, `brew bundle cleanup --file=packages/Brewfile --force` removes items not in the list, and `brew bundle dump --file=packages/Brewfile --force` refreshes the list from the current system. On Arch, `./packages.sh` installs `packages/linux.txt` through pacman and an available AUR helper, and `./packages.sh --dump` regenerates that file. On Windows, `winget import --import-file packages/windows/winget.json --accept-package-agreements --accept-source-agreements` installs the manifest (or use the PowerShell bootstrap). Elsewhere, `packages.sh` installs the cross-distribution core tools and skips packages without a mapping.
 
 ## Machine-specific git identity
 
