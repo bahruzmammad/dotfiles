@@ -12,7 +12,6 @@ bash-completion
 bat
 bazelisk
 bison
-bleachbit
 bluez
 bluez-tools
 bluez-utils
@@ -22,9 +21,11 @@ brightnessctl
 btop
 btrfs-progs
 calf
+ccid
 chezmoi
 clang
 cmake
+compsize
 crun
 cups
 cups-filters
@@ -51,7 +52,10 @@ fcitx5-qt
 fd
 ffmpegthumbnailer
 flatpak
+foliate
 folio
+fprintd
+fuse2
 fwupd
 fzf
 gcc
@@ -63,6 +67,7 @@ github-cli
 gliff
 gnome-disk-utility
 gnome-keyring
+gnome-text-editor
 gnome-themes-extra
 gnupg
 gnutls
@@ -79,6 +84,7 @@ gst-plugins-good
 gvfs-mtp
 gvfs-nfs
 gvfs-smb
+helvum
 herdr
 hyprland
 hyprland-guiutils
@@ -97,6 +103,7 @@ lazygit
 less
 lib32-vulkan-radeon
 libffi
+libfprint-git
 libpulse
 libvips
 libyaml
@@ -125,6 +132,8 @@ noto-fonts-cjk
 noto-fonts-emoji
 npm
 nss-mdns
+obs-studio
+okular
 ollama
 omarchy
 omarchy-boot-secure
@@ -140,12 +149,15 @@ omasnap
 omaview
 omazed
 opencode
+opensc
 openssl
 owe
 owe-lockfeed
 pacman-contrib
 pamixer
 papers
+pavucontrol
+pcsc-tools
 pipewire
 pipewire-alsa
 pipewire-jack
@@ -163,6 +175,7 @@ python-pipx
 python-poetry-core
 qemu-user-static-binfmt
 qmk
+qpwgraph
 qrencode
 qt6-imageformats
 qt6-multimedia
@@ -178,11 +191,13 @@ sddm
 slurp
 socat
 sof-firmware
+spotify-launcher
 starship
 stow
 sublime-text-4
 sudo
 system-config-printer
+telegram-desktop
 terraform
 tesseract
 tesseract-data-eng
@@ -222,6 +237,7 @@ xdg-desktop-portal-hyprland
 xdg-terminal-exec
 xdg-user-dirs
 xdg-utils
+xorg-xhost
 xorg-xrandr
 xpadneo
 xz
@@ -237,7 +253,11 @@ zsh-completions
 zsh-syntax-highlighting
 @aur
 chruby
+epass2003-sdk-linux
 mongodb-bin
 mongosh-bin
+obs-pipewire-audio-capture
+onlyoffice-bin
+proton-authenticator-omarchy-helper@local
 ruby-install
 zsh-theme-powerlevel10k
