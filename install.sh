@@ -244,6 +244,19 @@ syncEditorExtensions() {
     esac
 
     mkdir -p "$sublimeInstalledDirectory"
+    local sublimePackagesDirectory=""
+    case "$(uname -s)" in
+      Darwin)
+        sublimePackagesDirectory="$HOME/Library/Application Support/Sublime Text/Packages"
+        ;;
+      MINGW*|MSYS*|CYGWIN*)
+        sublimePackagesDirectory="${APPDATA:-$HOME/AppData/Roaming}/Sublime Text/Packages"
+        ;;
+      *)
+        sublimePackagesDirectory="$HOME/.config/sublime-text/Packages"
+        ;;
+    esac
+
     local packageControlFile="$sublimeInstalledDirectory/Package Control.sublime-package"
     if [[ ! -f "$packageControlFile" ]]; then
       echo "==> Bootstrapping Sublime Text Package Control"
@@ -254,6 +267,17 @@ syncEditorExtensions() {
       elif command -v wget >/dev/null 2>&1; then
         wget -qO "$packageControlFile" https://packagecontrol.io/Package%20Control.sublime-package \
           || rm -f "$packageControlFile"
+      fi
+    fi
+
+    if command -v git >/dev/null 2>&1; then
+      local githubThemeDirectory="$sublimePackagesDirectory/GitHub Theme"
+      if [[ ! -d "$githubThemeDirectory" ]]; then
+        echo "==> Installing Sublime Text GitHub Theme"
+        mkdir -p "$sublimePackagesDirectory"
+        git clone --depth=1 https://github.com/mauroreisvieira/github-sublime-theme.git "$githubThemeDirectory" >/dev/null 2>&1 \
+          || true
+        rm -rf "$githubThemeDirectory/.git" 2>/dev/null || true
       fi
     fi
 
