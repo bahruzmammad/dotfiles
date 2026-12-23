@@ -1,0 +1,2 @@
+# Zed extension IDs for auto_install_extensions
+# Add one extension ID per line.

@@ -204,25 +204,109 @@ linkConfig() {
 
 syncEditorExtensions() {
   local extensionList="$repositoryDirectory/editor/vscode/extensions.txt"
+  local vscodeCommand=""
 
-  if [[ -n "$extensionList" && -f "$extensionList" ]] && command -v code >/dev/null 2>&1; then
-    local installedExtensions=""
-    installedExtensions="$(code --list-extensions 2>/dev/null | tr '[:upper:]' '[:lower:]')"
+  for candidate in code code-insiders codium; do
+    if command -v "$candidate" >/dev/null 2>&1; then
+      vscodeCommand="$candidate"
+      break
+    fi
+  done
+
+  if [[ -n "$vscodeCommand" && -f "$extensionList" ]]; then
+    local installedExtensions
+    installedExtensions="$($vscodeCommand --list-extensions 2>/dev/null | tr '[:upper:]' '[:lower:]')"
     local extension
     while IFS= read -r extension; do
       extension="${extension%%#*}"
       extension="$(printf '%s' "$extension" | xargs)"
       [[ -n "$extension" ]] || continue
       if ! printf '%s\n' "$installedExtensions" | grep -Fxqi "$extension"; then
-        echo "==> Installing VS Code extension: $extension"
-        code --install-extension "$extension" --force >/dev/null 2>&1 || echo "  could not install $extension"
+        echo "==> Installing $vscodeCommand extension: $extension"
+        $vscodeCommand --install-extension "$extension" --force >/dev/null 2>&1 \
+          || echo "  could not install $extension"
       fi
     done < "$extensionList"
   fi
 
   if command -v subl >/dev/null 2>&1; then
-    echo "==> Opening Sublime Text to let Package Control restore configured packages"
+    local sublimeInstalledDirectory=""
+    case "$(uname -s)" in
+      Darwin)
+        sublimeInstalledDirectory="$HOME/Library/Application Support/Sublime Text/Installed Packages"
+        ;;
+      MINGW*|MSYS*|CYGWIN*)
+        sublimeInstalledDirectory="${APPDATA:-$HOME/AppData/Roaming}/Sublime Text/Installed Packages"
+        ;;
+      *)
+        sublimeInstalledDirectory="$HOME/.config/sublime-text/Installed Packages"
+        ;;
+    esac
+
+    mkdir -p "$sublimeInstalledDirectory"
+    local packageControlFile="$sublimeInstalledDirectory/Package Control.sublime-package"
+    if [[ ! -f "$packageControlFile" ]]; then
+      echo "==> Bootstrapping Sublime Text Package Control"
+      if command -v curl >/dev/null 2>&1; then
+        curl -fsSL https://packagecontrol.io/Package%20Control.sublime-package -o "$packageControlFile" \
+          || curl -fkSL https://packagecontrol.io/Package%20Control.sublime-package -o "$packageControlFile" \
+          || rm -f "$packageControlFile"
+      elif command -v wget >/dev/null 2>&1; then
+        wget -qO "$packageControlFile" https://packagecontrol.io/Package%20Control.sublime-package \
+          || rm -f "$packageControlFile"
+      fi
+    fi
+
+    echo "==> Opening Sublime Text to restore Package Control packages"
     subl --background >/dev/null 2>&1 || true
+  fi
+
+  local zedExtensionsList="$repositoryDirectory/editor/zed/extensions.txt"
+  if [[ -f "$zedExtensionsList" ]] && [[ -n "$(grep -Ev '^\s*(#|$)' "$zedExtensionsList" 2>/dev/null)" ]]; then
+    local zedSettings=""
+    case "$(uname -s)" in
+      Darwin)
+        zedSettings="$HOME/.config/zed/settings.json"
+        ;;
+      MINGW*|MSYS*|CYGWIN*)
+        zedSettings="${APPDATA:-$HOME/AppData/Roaming}/Zed/settings.json"
+        ;;
+      *)
+        zedSettings="${XDG_CONFIG_HOME:-$HOME/.config}/zed/settings.json"
+        ;;
+    esac
+
+    mkdir -p "$(dirname "$zedSettings")"
+    [[ -f "$zedSettings" ]] || printf '{}\n' > "$zedSettings"
+
+    if command -v python3 >/dev/null 2>&1; then
+      python3 - "$zedSettings" "$zedExtensionsList" <<'PYTHON'
+import json
+import sys
+from pathlib import Path
+
+settings_path = Path(sys.argv[1])
+extensions_path = Path(sys.argv[2])
+
+ids = []
+for line in extensions_path.read_text(encoding="utf-8").splitlines():
+    line = line.strip()
+    if line and not line.startswith("#"):
+        ids.append(line)
+
+text = settings_path.read_text(encoding="utf-8") if settings_path.exists() else "{}"
+if '"auto_install_extensions"' not in text:
+    entries = ",\n".join(f'    {json.dumps(extension)}: true' for extension in ids)
+    key = '\n  "auto_install_extensions": {\n' + entries + '\n  }'
+    closing = text.rfind("}")
+    if closing >= 0:
+        prefix = text[:closing].rstrip()
+        separator = "," if prefix.strip() not in ("", "{") else ""
+        text = prefix + separator + key + "\n" + text[closing:]
+        settings_path.write_text(text, encoding="utf-8")
+PYTHON
+      echo "==> Configured Zed auto-install extensions"
+    fi
   fi
 }
 
