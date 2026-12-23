@@ -38,7 +38,7 @@ This folder holds interactive shell configuration. `bashrc`, `bash_profile`, `pr
 
 ### editor
 
-`nvim/` is a LazyVim configuration linked as a full directory to `~/.config/nvim`. Its `init.lua` loads LazyVim, `lua/config/` contains options, keymaps, autocmds, the lazy plugin manager setup and the remote clipboard module, and `lua/plugins/` defines themes and small plugin tweaks. `lazy-lock.json` pins plugin revisions, `lazyvim.json` records enabled extras, `stylua.toml` formats Lua, and `plugin/after/transparency.lua` adjusts highlight transparency. `vim/vimrc` provides the plain Vim configuration. `vscode/` holds settings and keybindings, `sublime/` holds preferences, package control, Prettier and hidden color scheme files, `zed/` holds settings, keymap and the `omazed` theme, and `editorconfig/editorconfig` provides shared whitespace rules.
+`nvim/` is a LazyVim configuration linked as a full directory to `~/.config/nvim`. Its `init.lua` loads LazyVim, `lua/config/` contains options, keymaps, autocmds, the lazy plugin manager setup and the remote clipboard module, and `lua/plugins/` defines themes and small plugin tweaks. `lazy-lock.json` pins plugin revisions, `lazyvim.json` records enabled extras, `stylua.toml` formats Lua, and `plugin/after/transparency.lua` adjusts highlight transparency. `vim/vimrc` provides the plain Vim configuration. `vscode/` holds settings, keybindings and `extensions.txt` for reproducible VS Code-compatible extensions. `sublime/` holds preferences, Package Control configuration, Prettier and hidden color scheme files, and `zed/` holds settings, keymap, the `omazed` theme and `extensions.txt` for Zed auto-install entries. `editorconfig/editorconfig` provides shared whitespace rules.
 
 ### terminal
 
@@ -58,7 +58,7 @@ This folder holds language and build-tool configuration. `npm/npmrc` sets npm de
 
 ### packages
 
-`packages/linux.txt` lists Arch packages under `@pacman` for official repositories and under `@aur` for the AUR. `packages/Brewfile` lists Homebrew formulae, taps and casks. `packages/windows/winget.json` is a winget import manifest for the Windows apps installed by the bootstrap. Running `./packages.sh --dump` refreshes the list for the current platform. On other Linux distributions, `packages.sh` installs its cross-distribution core tool list and skips unmapped extras.
+`packages/linux.txt` is the reproducible Arch/Omarchy package list, with official packages under `@pacman` and foreign/AUR packages under `@aur`. `packages/Brewfile` lists macOS Homebrew formulae, taps and casks. `packages/windows/winget.json` lists Windows applications installed by winget. Running `./packages.sh --dump` refreshes Linux or macOS package lists from the current machine; Windows and WSL manifest updates must be run on those systems.
 
 ### archive
 
@@ -88,9 +88,20 @@ On Windows, the PowerShell bootstrap requests administrator access, installs Git
 irm https://gist.githubusercontent.com/bahruzmammaddev/c871894b5743b48bdc72a842068fbd70/raw/dotfiles-bootstrap.ps1 | iex
 ```
 
+The current bootstrap scripts are hosted in public Gist [`c871894b5743b48bdc72a842068fbd70`](https://gist.github.com/bahruzmammaddev/c871894b5743b48bdc72a842068fbd70). They update the current machine, sync supported package manifests and run the dotfiles installer for Linux, macOS, WSL and Windows bootstrap flows.
+
 ## Usage
 
-Run `./install.sh` to install packages and link configurations, `./install.sh --no-packages` to refresh links without touching packages, and `./packages.sh` to install packages and configure runtime services and default applications without linking files. `./packages.sh --dry-run` previews package and runtime actions, `./packages.sh --defaults` only applies default application handlers, `./packages.sh --sync-neovim` only syncs Neovim plugins, and `./packages.sh --dump` refreshes the package list for the current platform. During linking, a configuration is skipped when its application command is not installed, VS Code-compatible CLIs restore extensions from `editor/vscode/extensions.txt`, Sublime Text bootstraps Package Control, restores its package list, and clones the GitHub Theme package as a fallback, Zed reads extension IDs from `editor/zed/extensions.txt` and writes `auto_install_extensions`, LazyVim restores Neovim plugins, and an existing file at the destination is backed up before replacement.
+Run `./install.sh` to install packages and link configurations, `./install.sh --no-packages` to refresh links without touching packages, and `./packages.sh` to install packages and configure runtime services and default applications without linking files.
+
+The installer is cross-platform and performs these editor-addon tasks when supported:
+
+- VS Code, VS Code Insiders and VSCodium install missing IDs from `editor/vscode/extensions.txt`.
+- Sublime Text bootstraps Package Control, restores `installed_packages`, and falls back to cloning the GitHub Theme package.
+- Zed adds IDs from `editor/zed/extensions.txt` to `auto_install_extensions` in settings.
+- LazyVim/Lazy.nvim syncs plugins from the tracked lock and extra configuration.
+
+`./packages.sh --dry-run` previews package actions, `./packages.sh --defaults` applies default application handlers, `./packages.sh --sync-neovim` syncs Neovim only, and `./packages.sh --dump` refreshes a platform package list. Configurations are skipped when their required application command is unavailable, and existing destination files are backed up before replacement.
 
 ## Packages
 
@@ -128,4 +139,4 @@ On macOS, accept interactive Homebrew and Xcode Command Line Tools prompts, then
 
 On Windows, approve the administrator prompt, keep App Installer available for winget, reboot if WSL requests it, finish the Ubuntu user creation, and select Google Chrome in Default Apps because Windows cannot script that choice.
 
-Package coverage is partial outside Arch and macOS: unmapped desktop applications from the full package lists are skipped, and AUR packages are skipped unless `yay` or `paru` is available. Run `./packages.sh --dry-run` to review what will be installed.
+Package coverage is platform-aware: Arch/Omarchy installs `packages/linux.txt`, macOS uses `packages/Brewfile`, Windows uses winget, and Ubuntu/WSL uses the cross-distribution package mappings plus the bootstrap updates. AUR packages require `yay` or `paru`. Run `./packages.sh --dry-run` to review Linux package actions before installing.
