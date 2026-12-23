@@ -10,6 +10,6 @@
     "source.sort.json": "always"
   },
   "[javascript]": {
-    "editor.defaultFormatter": "numso.prettier-standard-vscode"
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
   }
 }

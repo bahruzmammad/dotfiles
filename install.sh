@@ -202,6 +202,30 @@ linkConfig() {
   linkedCount=$((linkedCount + 1))
 }
 
+syncEditorExtensions() {
+  local extensionList="$repositoryDirectory/editor/vscode/extensions.txt"
+
+  if [[ -n "$extensionList" && -f "$extensionList" ]] && command -v code >/dev/null 2>&1; then
+    local installedExtensions=""
+    installedExtensions="$(code --list-extensions 2>/dev/null | tr '[:upper:]' '[:lower:]')"
+    local extension
+    while IFS= read -r extension; do
+      extension="${extension%%#*}"
+      extension="$(printf '%s' "$extension" | xargs)"
+      [[ -n "$extension" ]] || continue
+      if ! printf '%s\n' "$installedExtensions" | grep -Fxqi "$extension"; then
+        echo "==> Installing VS Code extension: $extension"
+        code --install-extension "$extension" --force >/dev/null 2>&1 || echo "  could not install $extension"
+      fi
+    done < "$extensionList"
+  fi
+
+  if command -v subl >/dev/null 2>&1; then
+    echo "==> Opening Sublime Text to let Package Control restore configured packages"
+    subl --background >/dev/null 2>&1 || true
+  fi
+}
+
 usage() {
   cat <<'USAGE'
 Install packages and link tracked configs from this repository into $HOME.
@@ -240,6 +264,8 @@ createDefaultGitIdentity
 for entry in "${manifest[@]}"; do
   linkConfig "$entry"
 done
+
+syncEditorExtensions
 
 if [[ "$doPackages" -eq 1 ]]; then
   "$repositoryDirectory/packages.sh" --sync-neovim

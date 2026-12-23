@@ -26,7 +26,7 @@ dotfiles/
 
 ### Root files
 
-`install.sh` is the main entry point. It runs `packages.sh` when package installation is enabled, migrates an existing Git identity, creates `~/.gitconfig.local` when needed, links every available tracked config, and syncs Neovim plugins. `uninstall.sh` removes managed symlinks and restores the newest matching backup, for either every tracked config or a single selected config. `packages.sh` installs packages, applies runtime and default-application settings, syncs Neovim plugins, and can dump the current package state. `README.md` documents setup and daily workflows. `.gitignore` excludes local secrets and editor clutter, while `.gitattributes` normalizes text files to LF line endings.
+`install.sh` is the main entry point. It runs `packages.sh` when package installation is enabled, migrates an existing Git identity, creates `~/.gitconfig.local` when needed, links every available tracked config, installs configured editor extensions and packages, and syncs Neovim plugins. `uninstall.sh` removes managed symlinks and restores the newest matching backup, for either every tracked config or a single selected config. `packages.sh` installs packages, applies runtime and default-application settings, syncs Neovim plugins, and can dump the current package state. `README.md` documents setup and daily workflows. `.gitignore` excludes local secrets and editor clutter, while `.gitattributes` normalizes text files to LF line endings.
 
 ### shell
 
@@ -90,7 +90,7 @@ irm https://gist.githubusercontent.com/bahruzmammaddev/c871894b5743b48bdc72a8420
 
 ## Usage
 
-Run `./install.sh` to install packages and link configurations, `./install.sh --no-packages` to refresh links without touching packages, and `./packages.sh` to install packages and configure runtime services and default applications without linking files. `./packages.sh --dry-run` previews package and runtime actions, `./packages.sh --defaults` only applies default application handlers, `./packages.sh --sync-neovim` only syncs Neovim plugins, and `./packages.sh --dump` refreshes the package list for the current platform. During linking, a configuration is skipped when its application command is not installed, and an existing file at the destination is backed up before replacement.
+Run `./install.sh` to install packages and link configurations, `./install.sh --no-packages` to refresh links without touching packages, and `./packages.sh` to install packages and configure runtime services and default applications without linking files. `./packages.sh --dry-run` previews package and runtime actions, `./packages.sh --defaults` only applies default application handlers, `./packages.sh --sync-neovim` only syncs Neovim plugins, and `./packages.sh --dump` refreshes the package list for the current platform. During linking, a configuration is skipped when its application command is not installed, missing VS Code extensions from `editor/vscode/extensions.txt` are installed, Sublime Package Control restores packages listed in its configuration, and an existing file at the destination is backed up before replacement.
 
 ## Packages
 

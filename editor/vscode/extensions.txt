@@ -1,0 +1,6 @@
+esbenp.prettier-vscode
+bjarne.hackerman-omarchy
+catppuccin.catppuccin-vsc
+oldjobobo.lumon-theme
+qufiwefefwoyn.kanagawa
+rikkarth.ship-at-sea
