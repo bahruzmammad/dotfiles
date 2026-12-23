@@ -73,19 +73,19 @@ This folder holds language and build-tool configuration. `npm/npmrc` sets npm de
 The shell bootstrap is the shortest path on a fresh Unix-like machine. It installs Git when missing, clones the repository to `~/Projects/dotfiles` or updates it with a fast-forward pull when it already exists, and runs `./install.sh`.
 
 ```sh
-curl -fsSL https://gist.githubusercontent.com/bahruzmammad/a3f3f6fc0a6e75d8dbe24bb482d94e60/raw/dotfiles-bootstrap.sh | bash
+curl -fsSL https://gist.githubusercontent.com/bahruzmammaddev/c871894b5743b48bdc72a842068fbd70/raw/dotfiles-bootstrap.sh | bash
 ```
 
 To clone and install manually, run the same two steps yourself:
 
 ```sh
-git clone https://github.com/bahruzmammad/dotfiles.git ~/Projects/dotfiles && cd ~/Projects/dotfiles && ./install.sh
+git clone https://github.com/bahruzmammaddev/dotfiles.git ~/Projects/dotfiles && cd ~/Projects/dotfiles && ./install.sh
 ```
 
 On Windows, the PowerShell bootstrap requests administrator access, installs Git, Chrome, VS Code, Windows Terminal, PowerShell 7, 7-Zip and Ghostty with winget, sets Windows Terminal as the default terminal, opens the default apps page for Chrome, enables systemd in the Ubuntu WSL distribution, installs curl and Git inside it, and then runs the shell bootstrap there.
 
 ```powershell
-irm https://gist.githubusercontent.com/bahruzmammad/a3f3f6fc0a6e75d8dbe24bb482d94e60/raw/dotfiles-bootstrap.ps1 | iex
+irm https://gist.githubusercontent.com/bahruzmammaddev/c871894b5743b48bdc72a842068fbd70/raw/dotfiles-bootstrap.ps1 | iex
 ```
 
 ## Usage
